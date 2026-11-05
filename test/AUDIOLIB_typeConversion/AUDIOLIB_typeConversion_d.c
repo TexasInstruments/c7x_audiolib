@@ -4,6 +4,7 @@
 
 #include <audiolib.h>
 #include <stddef.h>
+#include <string.h>
 
 // include test infrastructure provided by AUDIOLIB
 #include "../common/AUDIOLIB_test.h"
@@ -400,7 +401,7 @@ int coverage_test_main()
    pIn0 = (void *) malloc(In0Size);
    pOut = (void *) malloc(OutSize);
 
-   while (testNum <= 1004) {
+   while (testNum <= 1006) {
 
       switch (testNum) {
       case 1000:
@@ -503,6 +504,138 @@ int coverage_test_main()
          currentTestFail =
              ((status_nat != AUDIOLIB_ERR_INVALID_DIMENSION) || (status_opt != AUDIOLIB_ERR_INVALID_DIMENSION));
          break;
+
+      case 1005: {
+         /* Padded (non-tight) strides on the q15/q23 -> float and float -> q23 paths, which take the 2D
+          * template branch. Compare optimized against natural C on the valid samples. */
+         struct {
+            AUDIOLIB_data_type_e inType;
+            AUDIOLIB_data_type_e outType;
+         } const convPairs[] = {
+             {AUDIOLIB_INT16, AUDIOLIB_FLOAT32}, {AUDIOLIB_INT16, AUDIOLIB_FLOAT64},
+             {AUDIOLIB_INT32, AUDIOLIB_FLOAT32}, {AUDIOLIB_INT32, AUDIOLIB_FLOAT64},
+             {AUDIOLIB_FLOAT32, AUDIOLIB_INT32}, {AUDIOLIB_FLOAT64, AUDIOLIB_INT32},
+         };
+
+         const uint32_t strideSamples = 64;
+         const uint32_t paddedDimX    = 48;
+         const uint32_t paddedDimY    = 3;
+         const uint32_t bufBytes      = strideSamples * paddedDimY * sizeof(double);
+
+         void *pInPad    = malloc(bufBytes);
+         void *pOutPad   = malloc(bufBytes);
+         void *pOutPadCn = malloc(bufBytes);
+
+         uint32_t c, i;
+         int32_t  statusAcc;
+
+         currentTestFail = 0;
+
+         for (c = 0; c < sizeof(convPairs) / sizeof(convPairs[0]); c++) {
+            bufParamsIn0Temp.data_type = convPairs[c].inType;
+            bufParamsIn0Temp.dim_x     = paddedDimX;
+            bufParamsIn0Temp.dim_y     = paddedDimY;
+            bufParamsIn0Temp.stride_y  = strideSamples * AUDIOLIB_sizeof(convPairs[c].inType);
+
+            bufParamsOutTemp.data_type = convPairs[c].outType;
+            bufParamsOutTemp.dim_x     = paddedDimX;
+            bufParamsOutTemp.dim_y     = paddedDimY;
+            bufParamsOutTemp.stride_y  = strideSamples * AUDIOLIB_sizeof(convPairs[c].outType);
+
+            memset(pInPad, 0, bufBytes);
+            memset(pOutPad, 0, bufBytes);
+            memset(pOutPadCn, 0, bufBytes);
+
+            for (i = 0; i < strideSamples * paddedDimY; i++) {
+               if (convPairs[c].inType == AUDIOLIB_INT16) {
+                  ((int16_t *) pInPad)[i] = (int16_t) ((int32_t) (i * 997u) % 60000 - 30000);
+               }
+               else if (convPairs[c].inType == AUDIOLIB_INT32) {
+                  ((int32_t *) pInPad)[i] = (int32_t) (i * 99991u) % 8000000 - 4000000;
+               }
+               else if (convPairs[c].inType == AUDIOLIB_FLOAT32) {
+                  ((float *) pInPad)[i] = ((float) ((int32_t) (i % 200) - 100)) / 128.0f;
+               }
+               else {
+                  ((double *) pInPad)[i] = ((double) ((int32_t) (i % 200) - 100)) / 128.0;
+               }
+            }
+
+            kerInitArgs.testQ31 = 0;
+
+            kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_NATC;
+            statusAcc = (int32_t) AUDIOLIB_typeConversion_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+            statusAcc |= (int32_t) AUDIOLIB_typeConversion_exec(handle, pInPad, pOutPadCn);
+
+            kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_OPTIMIZED;
+            statusAcc |= (int32_t) AUDIOLIB_typeConversion_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+            statusAcc |= (int32_t) AUDIOLIB_typeConversion_exec(handle, pInPad, pOutPad);
+
+            int32_t cmp;
+            if (convPairs[c].outType == AUDIOLIB_FLOAT32 || convPairs[c].outType == AUDIOLIB_FLOAT64) {
+               cmp = TI_compare_mem_2D_float((void *) pOutPad, (void *) pOutPadCn, 0, (double) powf(2, -10),
+                                             bufParamsOutTemp.dim_x, bufParamsOutTemp.dim_y,
+                                             bufParamsOutTemp.stride_y, AUDIOLIB_sizeof(convPairs[c].outType));
+            }
+            else {
+               cmp = TI_compare_mem_2D((void *) pOutPad, (void *) pOutPadCn, 0x1, 0, bufParamsOutTemp.dim_x,
+                                       bufParamsOutTemp.dim_y, bufParamsOutTemp.stride_y,
+                                       AUDIOLIB_sizeof(convPairs[c].outType));
+            }
+
+            if ((statusAcc != (int32_t) AUDIOLIB_SUCCESS) || (cmp != TI_TEST_KERNEL_PASS)) {
+               currentTestFail = 1;
+            }
+         }
+
+         free(pInPad);
+         free(pOutPad);
+         free(pOutPadCn);
+         break;
+      }
+
+      case 1006: {
+         /* Natural C float/double -> Q31: lower saturation (<= -1.0) and NaN/Inf handling */
+         float                 inF[6]       = {-1.0f, -2.0f, NAN, INFINITY, -INFINITY, 0.5f};
+         double                inD[6]       = {-1.0, -2.0, NAN, INFINITY, -INFINITY, 0.5};
+         const int32_t         expected[6]  = {INT32_MIN, INT32_MIN, 0, 0, 0, 1073741824};
+         int32_t               outQ31[6];
+         AUDIOLIB_data_type_e  inTypes[2]   = {AUDIOLIB_FLOAT32, AUDIOLIB_FLOAT64};
+         uint32_t              t, k;
+         int32_t               statusAcc1006;
+
+         currentTestFail = 0;
+
+         for (t = 0; t < 2; t++) {
+            bufParamsIn0Temp.data_type = inTypes[t];
+            bufParamsIn0Temp.dim_x     = 6;
+            bufParamsIn0Temp.dim_y     = 1;
+            bufParamsIn0Temp.stride_y  = 6 * AUDIOLIB_sizeof(inTypes[t]);
+
+            bufParamsOutTemp.data_type = AUDIOLIB_INT32;
+            bufParamsOutTemp.dim_x     = 6;
+            bufParamsOutTemp.dim_y     = 1;
+            bufParamsOutTemp.stride_y  = 6 * AUDIOLIB_sizeof(AUDIOLIB_INT32);
+
+            kerInitArgs.testQ31   = 1;
+            kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_NATC;
+            statusAcc1006 =
+                (int32_t) AUDIOLIB_typeConversion_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+            statusAcc1006 |=
+                (int32_t) AUDIOLIB_typeConversion_exec(handle, (t == 0) ? (void *) inF : (void *) inD, outQ31);
+
+            if (statusAcc1006 != (int32_t) AUDIOLIB_SUCCESS) {
+               currentTestFail = 1;
+            }
+            for (k = 0; k < 6; k++) {
+               if (outQ31[k] != expected[k]) {
+                  currentTestFail = 1;
+               }
+            }
+         }
+         kerInitArgs.testQ31 = 0;
+         break;
+      }
 
       default:
          break;

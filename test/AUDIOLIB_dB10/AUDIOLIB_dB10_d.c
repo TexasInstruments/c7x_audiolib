@@ -352,6 +352,7 @@ int coverage_test_main()
 {
    int32_t                testNum         = 1000;
    int32_t                currentTestFail = 0;
+   int32_t                i               = 0;
    AUDIOLIB_dB10_InitArgs kerInitArgs;
 
    int32_t               handleSize = AUDIOLIB_dB10_getHandleSize(&kerInitArgs);
@@ -390,7 +391,7 @@ int coverage_test_main()
    pOut   = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, OutSize);
    pOutCn = (void *) malloc(OutSize);
 
-   while (testNum <= 1007) {
+   while (testNum <= 1008) {
 
       switch (testNum) {
       case 1000:
@@ -596,12 +597,20 @@ int coverage_test_main()
          bufParamsIn0Temp.dim_y = 4;
          bufParamsOutTemp.dim_y = 4;
          OutSize                = bufParamsOutTemp.stride_y * bufParamsOutTemp.dim_y;
+         /* release the buffers allocated before the loop, they are replaced by larger ones below */
+         free(pOutCn);
+         TI_align_free(pOut);
+         TI_align_free(pIn0);
          pIn0                   = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT,
                                                        bufParamsIn0Temp.dim_x * bufParamsIn0Temp.dim_y * sizeof(float));
          pOut                   = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT,
                                                        bufParamsOutTemp.dim_x * bufParamsOutTemp.dim_y * sizeof(float));
          pOutCn                 = (void *) malloc(OutSize);
 
+         /* the buffer is dim_x * dim_y = 16 samples, initialise all of them before they are read */
+         for (i = 0; i < 16; i++) {
+            ((float *) pIn0)[i] = 1.0f;
+         }
          ((float *) pIn0)[0] = 1.79; // Overflow value
          ((float *) pIn0)[1] = 5962.165189341692;
          ((float *) pIn0)[2] = 9447.06615167546;
@@ -627,6 +636,39 @@ int coverage_test_main()
 
          break;
 
+      case 1008:
+
+         bufParamsIn0Temp.data_type = AUDIOLIB_FLOAT64;
+         bufParamsOutTemp.data_type = AUDIOLIB_FLOAT64;
+
+         bufParamsIn0Temp.dim_x    = 1;
+         bufParamsOutTemp.dim_x    = 1;
+         bufParamsOutTemp.stride_y = 1;
+         bufParamsIn0Temp.stride_y = 1;
+
+         bufParamsIn0Temp.dim_y = 1;
+         bufParamsOutTemp.dim_y = 1;
+
+         ((double *) pIn0)[0] = 3.5; // mantissa 0.875 > sqrt(0.5), covers Z > srHalf branch
+
+         kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_NATC;
+         status_nat            = AUDIOLIB_dB10_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+
+         status_exec_nat = AUDIOLIB_dB10_exec(handle, pIn0, pOutCn);
+
+         kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_OPTIMIZED;
+         status_opt            = AUDIOLIB_dB10_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+
+         status_exec_opt = AUDIOLIB_dB10_exec(handle, pIn0, pOut);
+
+         status_nat_vs_opt = TI_compare_mem_2D_float((void *) pOut, (void *) pOutCn, 0.01, (double) powf(10, -2),
+                                                     bufParamsOut.dim_x, bufParamsOut.dim_y, bufParamsOut.stride_y,
+                                                     AUDIOLIB_sizeof(bufParamsOut.data_type));
+
+         currentTestFail = ((status_nat_vs_opt != AUDIOLIB_ERR_FAILURE) || (status_exec_opt != AUDIOLIB_SUCCESS) ||
+                            (status_exec_nat != AUDIOLIB_SUCCESS));
+
+         break;
       default:
          break;
       }

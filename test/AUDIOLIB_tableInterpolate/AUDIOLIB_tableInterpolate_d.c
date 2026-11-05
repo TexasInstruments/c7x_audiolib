@@ -4,6 +4,7 @@
 
 #include <audiolib.h>
 #include <stddef.h>
+#include <string.h>
 
 // include test infrastructure provided by AUDIOLIB
 #include "../common/AUDIOLIB_test.h"
@@ -413,7 +414,7 @@ int coverage_test_main()
    pIn1 = (void *) malloc(In1Size);
    pOut = (void *) malloc(OutSize);
 
-   while (testNum <= 1003) {
+   while (testNum <= 1004) {
 
       switch (testNum) {
       case 1000:
@@ -498,6 +499,25 @@ int coverage_test_main()
          status_opt            = AUDIOLIB_tableInterpolate_exec_checkParams(handle, NULL, pIn1, pOut);
          currentTestFail       = ((status_opt != AUDIOLIB_ERR_NULL_POINTER));
          break;
+
+      case 1004: {
+         /* perfEst with non-float32 data type (double) to cover the 64-bit element count selection */
+         uint64_t archCyclesFloat  = 0;
+         uint64_t estCyclesFloat   = 0;
+         uint64_t archCyclesDouble = 0;
+         uint64_t estCyclesDouble  = 0;
+
+         memset(handle, 0, handleSize);
+         kerInitArgs.tableInterpolateSize = 256;
+
+         AUDIOLIB_tableInterpolate_perfEst(handle, &archCyclesFloat, &estCyclesFloat, AUDIOLIB_FLOAT32,
+                                           kerInitArgs.tableInterpolateSize, &kerInitArgs);
+         AUDIOLIB_tableInterpolate_perfEst(handle, &archCyclesDouble, &estCyclesDouble, AUDIOLIB_FLOAT64,
+                                           kerInitArgs.tableInterpolateSize, &kerInitArgs);
+
+         currentTestFail = ((estCyclesFloat == 0) || (estCyclesDouble == 0));
+         break;
+      }
 
       default:
          break;

@@ -390,7 +390,7 @@ int coverage_test_main()
    pOut   = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, OutSize);
    pOutCn = (void *) malloc(OutSize);
 
-   while (testNum <= 1007) {
+   while (testNum <= 1008) {
 
       switch (testNum) {
       case 1000:
@@ -617,6 +617,52 @@ int coverage_test_main()
                             (status_exec_nat != AUDIOLIB_SUCCESS));
 
          break;
+      case 1008:
+         /* float, 2D, stride == dim_x for both input and output (tight packing) */
+         bufParamsIn0Temp.data_type = AUDIOLIB_FLOAT32;
+         bufParamsOutTemp.data_type = AUDIOLIB_FLOAT32;
+
+         bufParamsIn0Temp.dim_x    = 4;
+         bufParamsOutTemp.dim_x    = 4;
+         bufParamsIn0Temp.dim_y    = 4;
+         bufParamsOutTemp.dim_y    = 4;
+         bufParamsIn0Temp.stride_y = bufParamsIn0Temp.dim_x * AUDIOLIB_sizeof(bufParamsIn0Temp.data_type);
+         bufParamsOutTemp.stride_y = bufParamsOutTemp.dim_x * AUDIOLIB_sizeof(bufParamsOutTemp.data_type);
+
+         /* resize buffers for 4x4 float */
+         OutSize = bufParamsOutTemp.stride_y * bufParamsOutTemp.dim_y;
+         TI_align_free(pIn0);
+         TI_align_free(pOut);
+         free(pOutCn);
+         pIn0   = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, bufParamsIn0Temp.stride_y * bufParamsIn0Temp.dim_y);
+         pOut   = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, OutSize);
+         pOutCn = (void *) malloc(OutSize);
+
+         int32_t i;
+         for (i = 0; i < 16; i++) {
+            ((float *) pIn0)[i] = 1.5f + 100.0f * (float) i;
+         }
+
+         kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_NATC;
+         status_nat            = AUDIOLIB_dB20_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+
+         status_exec_nat = AUDIOLIB_dB20_exec(handle, pIn0, pOutCn);
+
+         kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_OPTIMIZED;
+         status_opt            = AUDIOLIB_dB20_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+
+         status_exec_opt = AUDIOLIB_dB20_exec(handle, pIn0, pOut);
+
+         status_nat_vs_opt = TI_compare_mem_2D_float((void *) pOut, (void *) pOutCn, 0.001, (double) powf(10, -2),
+                                                     bufParamsOutTemp.dim_x, bufParamsOutTemp.dim_y,
+                                                     bufParamsOutTemp.stride_y,
+                                                     AUDIOLIB_sizeof(bufParamsOutTemp.data_type));
+
+         currentTestFail = ((status_nat_vs_opt != TI_TEST_KERNEL_PASS) || (status_opt != AUDIOLIB_SUCCESS) ||
+                            (status_exec_opt != AUDIOLIB_SUCCESS) || (status_exec_nat != AUDIOLIB_SUCCESS));
+
+         break;
+
       default:
          break;
       }

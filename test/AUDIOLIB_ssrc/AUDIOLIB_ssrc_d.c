@@ -1087,7 +1087,7 @@ int coverage_test_main()
          goto cleanup;
       }
 
-      while (testNum <= 1070) {
+      while (testNum <= 1079) {
          currentTestFail = 0;
 
          switch (testNum) {
@@ -1877,6 +1877,174 @@ int coverage_test_main()
             status          = AUDIOLIB_ssrc_init_checkParams(handle, &badBufIn, &validBufOut, &testArgs);
             currentTestFail = (status != AUDIOLIB_ERR_INVALID_DIMENSION);
          } break;
+
+#ifdef C7X
+         case 1071: {
+            // DSPLIB init failure inside the 4x upsample linear init (NULL deinterleave handle)
+            // must be reported as AUDIOLIB_ERR_FAILURE
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.outputSampleRate       = SSRC_SAMPLE_RATE_192000; // 4x upsampling
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_INTERLEAVED;
+            testArgs.deinterleaveHandle     = NULL;
+
+            AUDIOLIB_bufParams2D_t outParams = bufParamsOut;
+            outParams.dim_y                  = 4 * testArgs.inputSampleCount;
+
+            status          = AUDIOLIB_ssrc_init(handle, &bufParamsIn, &outParams, &testArgs);
+            currentTestFail = (status != AUDIOLIB_ERR_FAILURE);
+         } break;
+
+         case 1072: {
+            // DSPLIB init failure inside the 2x upsample linear init (NULL deinterleave handle)
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_INTERLEAVED;
+            testArgs.deinterleaveHandle     = NULL;
+
+            status          = AUDIOLIB_ssrc_init(handle, &bufParamsIn, &bufParamsOut, &testArgs);
+            currentTestFail = (status != AUDIOLIB_ERR_FAILURE);
+         } break;
+
+         case 1073: {
+            // DSPLIB init failure inside the 2x upsample non-interleaved init (NULL FIR handle)
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_NON_INTERLEAVED;
+            testArgs.firHandle1             = NULL;
+
+            AUDIOLIB_bufParams2D_t niIn = bufParamsIn;
+            niIn.dim_x                  = testArgs.inputSampleCount;
+            niIn.dim_y                  = testArgs.numChannels;
+            niIn.stride_y               = testArgs.inputSampleCount * sizeof(float);
+            AUDIOLIB_bufParams2D_t niOut = bufParamsOut;
+            niOut.dim_x                  = 2 * testArgs.inputSampleCount;
+            niOut.dim_y                  = testArgs.numChannels;
+            niOut.stride_y               = 2 * testArgs.inputSampleCount * sizeof(float);
+
+            status          = AUDIOLIB_ssrc_init(handle, &niIn, &niOut, &testArgs);
+            currentTestFail = (status != AUDIOLIB_ERR_FAILURE);
+         } break;
+
+         case 1074: {
+            // DSPLIB init failure inside the 2x downsample linear init (NULL deinterleave handle)
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.inputSampleRate        = SSRC_SAMPLE_RATE_96000;
+            testArgs.outputSampleRate       = SSRC_SAMPLE_RATE_48000; // 2x downsampling
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_INTERLEAVED;
+            testArgs.deinterleaveHandle     = NULL;
+
+            AUDIOLIB_bufParams2D_t outParams = bufParamsOut;
+            outParams.dim_y                  = testArgs.inputSampleCount / 2;
+
+            status          = AUDIOLIB_ssrc_init(handle, &bufParamsIn, &outParams, &testArgs);
+            currentTestFail = (status != AUDIOLIB_ERR_FAILURE);
+         } break;
+
+         case 1075: {
+            // DSPLIB init failure inside the 2x downsample non-interleaved init. The last DSPLIB
+            // call in that init (blkCopy2D #2) overwrites any earlier status, so null that handle.
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.inputSampleRate        = SSRC_SAMPLE_RATE_96000;
+            testArgs.outputSampleRate       = SSRC_SAMPLE_RATE_48000; // 2x downsampling
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_NON_INTERLEAVED;
+            testArgs.blkCopy2DHandle2       = NULL;
+
+            AUDIOLIB_bufParams2D_t niIn = bufParamsIn;
+            niIn.dim_x                  = testArgs.inputSampleCount;
+            niIn.dim_y                  = testArgs.numChannels;
+            niIn.stride_y               = testArgs.inputSampleCount * sizeof(float);
+            AUDIOLIB_bufParams2D_t niOut = bufParamsOut;
+            niOut.dim_x                  = testArgs.inputSampleCount / 2;
+            niOut.dim_y                  = testArgs.numChannels;
+            niOut.stride_y               = (testArgs.inputSampleCount / 2) * sizeof(float);
+
+            status          = AUDIOLIB_ssrc_init(handle, &niIn, &niOut, &testArgs);
+            currentTestFail = (status != AUDIOLIB_ERR_FAILURE);
+         } break;
+
+         case 1076: {
+            // 4x downsample, interleaved, linear buffer format (not selected by
+            // AUDIOLIB_ssrc_optimalBufferFormat without MMA, so init it directly)
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.inputSampleRate        = SSRC_SAMPLE_RATE_192000;
+            testArgs.outputSampleRate       = SSRC_SAMPLE_RATE_48000; // 4x downsampling
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_INTERLEAVED;
+            testArgs.enableMMA              = 0;
+
+            AUDIOLIB_bufParams2D_t outParams = bufParamsOut;
+            outParams.dim_y                  = testArgs.inputSampleCount / 4;
+
+            status          = AUDIOLIB_ssrc_init(handle, &bufParamsIn, &outParams, &testArgs);
+            currentTestFail = (status != AUDIOLIB_SUCCESS);
+         } break;
+
+         case 1077: {
+            // DSPLIB init failure inside the 4x upsample non-interleaved init (NULL blkCopy2D handle).
+            // Every later DSPLIB call in that init is guarded by the running status, so the failure persists.
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.outputSampleRate       = SSRC_SAMPLE_RATE_192000; // 4x upsampling
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_NON_INTERLEAVED;
+            testArgs.blkCopy2DHandle1       = NULL;
+
+            AUDIOLIB_bufParams2D_t niIn = bufParamsIn;
+            niIn.dim_x                  = testArgs.inputSampleCount;
+            niIn.dim_y                  = testArgs.numChannels;
+            niIn.stride_y               = testArgs.inputSampleCount * sizeof(float);
+            AUDIOLIB_bufParams2D_t niOut = bufParamsOut;
+            niOut.dim_x                  = 4 * testArgs.inputSampleCount;
+            niOut.dim_y                  = testArgs.numChannels;
+            niOut.stride_y               = 4 * testArgs.inputSampleCount * sizeof(float);
+
+            status          = AUDIOLIB_ssrc_init(handle, &niIn, &niOut, &testArgs);
+            currentTestFail = (status != AUDIOLIB_ERR_FAILURE);
+         } break;
+
+         case 1078: {
+            // DSPLIB init failure inside the 4x downsample linear init (NULL deinterleave handle)
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.inputSampleRate        = SSRC_SAMPLE_RATE_192000;
+            testArgs.outputSampleRate       = SSRC_SAMPLE_RATE_48000; // 4x downsampling
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_INTERLEAVED;
+            testArgs.enableMMA              = 0;
+            testArgs.deinterleaveHandle     = NULL;
+
+            AUDIOLIB_bufParams2D_t outParams = bufParamsOut;
+            outParams.dim_y                  = testArgs.inputSampleCount / 4;
+
+            status          = AUDIOLIB_ssrc_init(handle, &bufParamsIn, &outParams, &testArgs);
+            currentTestFail = (status != AUDIOLIB_ERR_FAILURE);
+         } break;
+
+         case 1079: {
+            // DSPLIB init failure inside the 4x downsample non-interleaved init. The last DSPLIB
+            // call in that init (blkCopy2D #3) is unguarded, so null that handle.
+            AUDIOLIB_ssrc_InitArgs testArgs = initArgs;
+            testArgs.inputSampleRate        = SSRC_SAMPLE_RATE_192000;
+            testArgs.outputSampleRate       = SSRC_SAMPLE_RATE_48000; // 4x downsampling
+            testArgs.bufferFormat           = AUDIOLIB_SSRC_BUFFER_FORMAT_LINEAR;
+            testArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_NON_INTERLEAVED;
+            testArgs.enableMMA              = 0;
+            testArgs.blkCopy2DHandle3       = NULL;
+
+            AUDIOLIB_bufParams2D_t niIn = bufParamsIn;
+            niIn.dim_x                  = testArgs.inputSampleCount;
+            niIn.dim_y                  = testArgs.numChannels;
+            niIn.stride_y               = testArgs.inputSampleCount * sizeof(float);
+            AUDIOLIB_bufParams2D_t niOut = bufParamsOut;
+            niOut.dim_x                  = testArgs.inputSampleCount / 4;
+            niOut.dim_y                  = testArgs.numChannels;
+            niOut.stride_y               = (testArgs.inputSampleCount / 4) * sizeof(float);
+
+            status          = AUDIOLIB_ssrc_init(handle, &niIn, &niOut, &testArgs);
+            currentTestFail = (status != AUDIOLIB_ERR_FAILURE);
+         } break;
+#endif
 
          default:
             // Skip tests that aren't defined
