@@ -22,7 +22,7 @@
 #define SE_PARAM_BASE (0x0000)
 /* SE: input read stream (input -> registers). */
 #define SE_SE0_PARAM_OFFSET (SE_PARAM_BASE)
-/* SA: primary store (output for the interleaved / per-upFactor paths, or the
+/* SA: primary store (output for the interleaved / per-upSampleRatio paths, or the
  *     whole-output zero-fill for the generic planar path). */
 #define SE_SA0_PARAM_OFFSET (SE_SE0_PARAM_OFFSET + SE_PARAM_SIZE)
 /* SA: sample-placement store used by the generic planar path (samples -> output). */
@@ -55,7 +55,7 @@ extern AUDIOLIB_STATUS AUDIOLIB_upSample_exec_cn(AUDIOLIB_kernelHandle handle, v
  *  @brief Optimized C7x initialization variant. Builds the SE/SA templates for
  *         the execution variant selected in @ref AUDIOLIB_upSample_init and
  *         stashes them in the handle's bufPblock. Handles the interleaved
- *         layout, the per-upFactor planar specializations, and the generic
+ *         layout, the per-upSampleRatio planar specializations, and the generic
  *         planar fallback.
  */
 template <typename dataType>
@@ -66,7 +66,7 @@ extern AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle          
 
 /*!
  *  @brief Generic planar C7x execution variant (zero-insertion). Fallback used
- *         for any upFactor that does not have a dedicated specialization below:
+ *         for any upSampleRatio that does not have a dedicated specialization below:
  *         zero-fills the output, then streams each input sample into place.
  */
 template <bool HasPhase, typename dataType>
@@ -74,11 +74,11 @@ AUDIOLIB_STATUS
 AUDIOLIB_upSampleNonInterleave_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
 /*!
- *  @brief Per-upFactor C7x execution variants (zero-insertion). Each builds one
- *         output group (upFactor slots) per input sample with permute/select
+ *  @brief Per-upSampleRatio C7x execution variants (zero-insertion). Each builds one
+ *         output group (upSampleRatio slots) per input sample with permute/select
  *         masks from @ref AUDIOLIB_upSample_masks.h, avoiding a separate
  *         zero-fill pass. @ref AUDIOLIB_upSample_init picks the variant that
- *         matches the configured upFactor and data type.
+ *         matches the configured upSampleRatio and data type.
  */
 template <bool HasPhase, typename dataType>
 AUDIOLIB_STATUS AUDIOLIB_upSample2_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
@@ -110,7 +110,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample8X_exec_ci(AUDIOLIB_kernelHandle handle, void *
 /*!
  *  @brief Interleaved-layout C7x execution variant (zero-insertion). Writes the
  *         leading phase zeros, then streams each input row into output row
- *         phase + k*upFactor; the intervening rows are left as zeros.
+ *         phase + k*upSampleRatio; the intervening rows are left as zeros.
  */
 template <bool HasPhase, typename dataType>
 AUDIOLIB_STATUS
@@ -126,19 +126,19 @@ typedef struct {
 
    uint32_t dimXIn;            /**< input buffer width  (elements): planar=numSamples, interleaved=numChannels */
    uint32_t dimYIn;            /**< input buffer height (rows):     planar=numChannels, interleaved=numSamples */
-   uint32_t upFactor;          /**< upsampling factor n (>= 1)                                                 */
-   uint32_t phase;             /**< sample offset, 0 <= phase < upFactor                                       */
+   uint32_t upSampleRatio;     /**< upsampling ratio n (>= 1)                                                 */
+   uint32_t phase;             /**< sample offset, 0 <= phase < upSampleRatio                                       */
    uint32_t isInterleave;      /**< 0 = planar, 1 = interleaved                                                */
    int32_t  strideIn;          /**< input  row stride in ELEMENTS                                              */
    int32_t  strideOut;         /**< output row stride in ELEMENTS                                              */
    uint32_t numZeroFillVecs;   /**< vectors in the generic planar zero-fill pass (whole output)           */
    uint32_t phaseZeroFillVecs; /**< leading elements to zero before the first sample (the phase region)   */
-   uint32_t nVecs;    /**< vectors processed by the selected exec variant's main loop            */
-   uint32_t dataType; /**< element type: AUDIOLIB_FLOAT32 / AUDIOLIB_FLOAT64                      */
+   uint32_t nVecs;             /**< vectors processed by the selected exec variant's main loop            */
+   uint32_t dataType;          /**< element type: AUDIOLIB_FLOAT32 / AUDIOLIB_FLOAT64                      */
    /*! @brief Scratch holding the SE/SA templates built by @ref AUDIOLIB_upSample_init_ci. */
    uint8_t  bufPblock[AUDIOLIB_UPSAMPLE_IXX_IXX_OXX_PBLOCK_SIZE];
-   uint32_t useNonInterleave; /**< 1 = single-channel interleaved handled as planar; 0 otherwise         */
-   int32_t  phaseOffset;      /**< element offset of the first kept sample (phase, in output elements)   */
+   uint32_t useNonInterleave;         /**< 1 = single-channel interleaved handled as planar; 0 otherwise         */
+   int32_t  phaseOffset;              /**< element offset of the first kept sample (phase, in output elements)   */
    uint8_t  genericNonInterleaveCase; /**< 1 = generic planar fallback (zero-fill + placement) is used   */
 
 } AUDIOLIB_upSample_PrivArgs;

@@ -29,7 +29,6 @@ __attribute__((section(".ddrData"), aligned(64))) int8_t   ddrBuffer[2048 * 1024
 
 int16_t volatile volatileSum = 0; // use volatile to keep compiler from removing this operation
 
-
 int AUDIOLIB_upSample_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 {
    int32_t                tpi;
@@ -57,7 +56,7 @@ int AUDIOLIB_upSample_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 
    // file IO for Loki benchmarking
    FILE *fpOutputCSV = fopen("AUDIOLIB_upSample.csv", "w+");
-   fprintf(fpOutputCSV, "Test ID, Bit Width, inSamples, inChannels, upFactor, phase, isInterleave, Est Cycles"
+   fprintf(fpOutputCSV, "Test ID, Bit Width, inSamples, inChannels, upSampleRatio, phase, isInterleave, Est Cycles"
                         ",Warm cycles, Pass/Fail\n");
 
    for (tpi = 0; tpi < test_cases; tpi++) {
@@ -79,15 +78,15 @@ int AUDIOLIB_upSample_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
          currentTestFail = 0;
 
          uint8_t  elemSize   = AUDIOLIB_sizeof(currPrm.dataType);
-         uint32_t outSamples = currPrm.upFactor * currPrm.numSamples;
+         uint32_t outSamples = currPrm.upSampleRatio * currPrm.numSamples;
 
          // Buffer dimensions depend on the memory layout.  strideIn/strideOut
          // are BYTE strides taken straight from the idat table (tight for
          // interleaved, AUDIOLIB_CALC_STRIDE-aligned for planar).
          //   planar      : in (numChannels x numSamples)
-         //                 out(numChannels x upFactor*numSamples)
+         //                 out(numChannels x upSampleRatio*numSamples)
          //   interleaved : in (numSamples  x numChannels)   [row = one sample's channels]
-         //                 out(upFactor*numSamples x numChannels)
+         //                 out(upSampleRatio*numSamples x numChannels)
          bufParamsIn.data_type  = currPrm.dataType;
          bufParamsOut.data_type = currPrm.dataType;
          if (currPrm.isInterleave) {
@@ -106,8 +105,7 @@ int AUDIOLIB_upSample_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
          bufParamsOut.stride_y = currPrm.strideOut;
 
          uint32_t inpSizeBytes = bufParamsIn.dim_y * bufParamsIn.stride_y;
-         uint32_t outSizeBytes =
-             bufParamsOut.dim_y * bufParamsOut.stride_y ;
+         uint32_t outSizeBytes = bufParamsOut.dim_y * bufParamsOut.stride_y;
 
          void *pIn = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, inpSizeBytes);
          void *pOut, *pOutCn;
@@ -135,11 +133,11 @@ int AUDIOLIB_upSample_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
                                 bufParamsIn.stride_y, elemSize, testPatternString);
 
             // InitArgs must be populated BEFORE init_checkParams: it validates
-            // upFactor / phase / isInterleave (range and output-dimension checks).
-            kerInitArgs.funcStyle    = AUDIOLIB_FUNCTION_OPTIMIZED;
-            kerInitArgs.upFactor     = currPrm.upFactor;
-            kerInitArgs.phase        = currPrm.phase;
-            kerInitArgs.isInterleave = currPrm.isInterleave;
+            // upSampleRatio / phase / isInterleave (range and output-dimension checks).
+            kerInitArgs.funcStyle     = AUDIOLIB_FUNCTION_OPTIMIZED;
+            kerInitArgs.upSampleRatio = currPrm.upSampleRatio;
+            kerInitArgs.phase         = currPrm.phase;
+            kerInitArgs.isInterleave  = currPrm.isInterleave;
 
             status_init = AUDIOLIB_upSample_init_checkParams(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
 
@@ -182,10 +180,10 @@ int AUDIOLIB_upSample_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 #endif // #if !defined(__C7X_HOSTEM__)
 
             /* Test _cn kernel */
-            kerInitArgs.funcStyle    = AUDIOLIB_FUNCTION_NATC;
-            kerInitArgs.upFactor     = currPrm.upFactor;
-            kerInitArgs.phase        = currPrm.phase;
-            kerInitArgs.isInterleave = currPrm.isInterleave;
+            kerInitArgs.funcStyle     = AUDIOLIB_FUNCTION_NATC;
+            kerInitArgs.upSampleRatio = currPrm.upSampleRatio;
+            kerInitArgs.phase         = currPrm.phase;
+            kerInitArgs.isInterleave  = currPrm.isInterleave;
             AUDIOLIB_upSample_init(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
 
             TI_profile_start(TI_PROFILE_KERNEL_CN);
@@ -232,11 +230,12 @@ int AUDIOLIB_upSample_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 
             AUDIOLIB_upSample_perfEst(handle, &archCycles, &estCycles);
 
-            sprintf(desc, "samples=%d channels=%d upFactor=%d phase=%d interleave=%d dataType=%d", currPrm.numSamples,
-                    currPrm.numChannels, currPrm.upFactor, currPrm.phase, currPrm.isInterleave, currPrm.dataType);
+            sprintf(desc, "samples=%d channels=%d upSampleRatio=%d phase=%d interleave=%d dataType=%d",
+                    currPrm.numSamples, currPrm.numChannels, currPrm.upSampleRatio, currPrm.phase, currPrm.isInterleave,
+                    currPrm.dataType);
 
             fprintf(fpOutputCSV, "%d, %d, %d, %d, %d, %d, %d, %ld, %d, %d\n", currPrm.testID, elemSize * 8,
-                    currPrm.numSamples, currPrm.numChannels, currPrm.upFactor, currPrm.phase, currPrm.isInterleave,
+                    currPrm.numSamples, currPrm.numChannels, currPrm.upSampleRatio, currPrm.phase, currPrm.isInterleave,
                     estCycles, pProfile[3 * tpi + 1], !currentTestFail);
 
             TI_profile_add_test(testNum++, (outSamples * currPrm.numChannels), archCycles, estCycles, currentTestFail,
@@ -299,30 +298,30 @@ int coverage_test_main()
 
    AUDIOLIB_bufParams2D_t bufParamsIn, bufParamsOut;
 
-   const int32_t inSamples  = 4;
-   const int32_t inChannels = 2;
-   const int32_t upFactor   = 3;
+   const int32_t inSamples     = 4;
+   const int32_t inChannels    = 2;
+   const int32_t upSampleRatio = 3;
 
    bufParamsIn.data_type  = AUDIOLIB_FLOAT32;
    bufParamsIn.dim_x      = inSamples;
    bufParamsIn.dim_y      = inChannels;
    bufParamsIn.stride_y   = inSamples * AUDIOLIB_sizeof(AUDIOLIB_FLOAT32);
    bufParamsOut.data_type = AUDIOLIB_FLOAT32;
-   bufParamsOut.dim_x     = upFactor * inSamples;
+   bufParamsOut.dim_x     = upSampleRatio * inSamples;
    bufParamsOut.dim_y     = inChannels;
-   bufParamsOut.stride_y  = upFactor * inSamples * AUDIOLIB_sizeof(AUDIOLIB_FLOAT32);
+   bufParamsOut.stride_y  = upSampleRatio * inSamples * AUDIOLIB_sizeof(AUDIOLIB_FLOAT32);
 
-   while (testNum <= 1007) {
+   while (testNum <= 1011) {
       AUDIOLIB_bufParams2D_t in  = bufParamsIn;
       AUDIOLIB_bufParams2D_t out = bufParamsOut;
       kerInitArgs.funcStyle      = AUDIOLIB_FUNCTION_NATC;
-      kerInitArgs.upFactor       = upFactor;
+      kerInitArgs.upSampleRatio  = upSampleRatio;
       kerInitArgs.phase          = 0;
       kerInitArgs.isInterleave   = 0;
 
       switch (testNum) {
       case 1000: // NULL handle -> NULL_POINTER
-         status_nat = AUDIOLIB_upSample_init_checkParams(NULL, &in, &out, &kerInitArgs);
+         status_nat      = AUDIOLIB_upSample_init_checkParams(NULL, &in, &out, &kerInitArgs);
          currentTestFail = (status_nat != AUDIOLIB_ERR_NULL_POINTER);
          break;
       case 1001:
@@ -335,12 +334,12 @@ int coverage_test_main()
          status_nat      = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
          currentTestFail = (status_nat != AUDIOLIB_ERR_INVALID_TYPE);
          break;
-      case 1003: // phase >= upFactor -> INVALID_VALUE
-         kerInitArgs.phase = upFactor;
+      case 1003: // phase >= upSampleRatio -> INVALID_VALUE
+         kerInitArgs.phase = upSampleRatio;
          status_nat        = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
          currentTestFail   = (status_nat != AUDIOLIB_ERR_INVALID_VALUE);
          break;
-      case 1004:                      // wrong output dim_x (!= upFactor*inSamples) -> INVALID_DIMENSION
+      case 1004:                      // wrong output dim_x (!= upSampleRatio*inSamples) -> INVALID_DIMENSION
          out.dim_x       = inSamples; // too small
          status_nat      = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
          currentTestFail = (status_nat != AUDIOLIB_ERR_INVALID_DIMENSION);
@@ -351,8 +350,20 @@ int coverage_test_main()
          status_opt            = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
          currentTestFail       = ((status_nat != AUDIOLIB_SUCCESS) || (status_opt != AUDIOLIB_SUCCESS));
          break;
-      case 1007: // valid interleaved params -> SUCCESS
-         // interleaved: in (inSamples x inChannels), out (upFactor*inSamples x inChannels)
+      case 1006: // interleaved, output sample count (dim_y) != upSampleRatio*inSamples -> INVALID_DIMENSION
+         // interleaved: in (inSamples x inChannels), out (upSampleRatio*inSamples x inChannels)
+         in.dim_x                 = inChannels;
+         in.dim_y                 = inSamples;
+         out.dim_x                = inChannels;
+         out.dim_y                = 1;
+         kerInitArgs.isInterleave = 1;
+         kerInitArgs.funcStyle    = AUDIOLIB_FUNCTION_OPTIMIZED;
+
+         status_nat      = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         currentTestFail = (status_nat != AUDIOLIB_ERR_INVALID_DIMENSION);
+         break;
+      case 1007: // interleaved, output channel count (dim_x) != input channel count -> INVALID_DIMENSION
+         // interleaved: in (inSamples x inChannels), out (upSampleRatio*inSamples x inChannels)
          in.dim_x                 = inChannels;
          in.dim_y                 = inSamples;
          out.dim_x                = 1;
@@ -363,18 +374,47 @@ int coverage_test_main()
          status_nat      = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
          currentTestFail = (status_nat != AUDIOLIB_ERR_INVALID_DIMENSION);
          break;
-         case 1006: // valid interleaved params -> SUCCESS
-         // interleaved: in (inSamples x inChannels), out (upFactor*inSamples x inChannels)
+      case 1008: // stride_y <= 0: input (nat), output (opt) -> INVALID_DIMENSION
+         in.stride_y  = 0;
+         status_nat   = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         in.stride_y  = bufParamsIn.stride_y;
+         out.stride_y = -((int32_t) AUDIOLIB_sizeof(AUDIOLIB_FLOAT32));
+         status_opt   = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         currentTestFail =
+             ((status_nat != AUDIOLIB_ERR_INVALID_DIMENSION) || (status_opt != AUDIOLIB_ERR_INVALID_DIMENSION));
+         break;
+      case 1009: // stride_y not element-aligned: input (nat), output (opt) -> INVALID_DIMENSION
+         in.stride_y  = bufParamsIn.stride_y + 1;
+         status_nat   = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         in.stride_y  = bufParamsIn.stride_y;
+         out.stride_y = bufParamsOut.stride_y + 1;
+         status_opt   = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         currentTestFail =
+             ((status_nat != AUDIOLIB_ERR_INVALID_DIMENSION) || (status_opt != AUDIOLIB_ERR_INVALID_DIMENSION));
+         break;
+      case 1010: // stride_y smaller than one row: input (nat), output (opt) -> INVALID_DIMENSION
+         in.stride_y  = (inSamples - 1) * AUDIOLIB_sizeof(AUDIOLIB_FLOAT32);
+         status_nat   = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         in.stride_y  = bufParamsIn.stride_y;
+         out.stride_y = ((upSampleRatio * inSamples) - 1) * AUDIOLIB_sizeof(AUDIOLIB_FLOAT32);
+         status_opt   = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         currentTestFail =
+             ((status_nat != AUDIOLIB_ERR_INVALID_DIMENSION) || (status_opt != AUDIOLIB_ERR_INVALID_DIMENSION));
+         break;
+      case 1011: // valid interleaved params (NATC and OPTIMIZED) -> SUCCESS
+         // interleaved: in (inSamples x inChannels), out (upSampleRatio*inSamples x inChannels)
          in.dim_x                 = inChannels;
          in.dim_y                 = inSamples;
+         in.stride_y              = inChannels * AUDIOLIB_sizeof(AUDIOLIB_FLOAT32);
          out.dim_x                = inChannels;
-         out.dim_y                = 1;
+         out.dim_y                = upSampleRatio * inSamples;
+         out.stride_y             = inChannels * AUDIOLIB_sizeof(AUDIOLIB_FLOAT32);
          kerInitArgs.isInterleave = 1;
-         kerInitArgs.funcStyle    = AUDIOLIB_FUNCTION_OPTIMIZED;
 
-         status_nat      = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
-         currentTestFail = (status_nat != AUDIOLIB_ERR_INVALID_DIMENSION);
-
+         status_nat            = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_OPTIMIZED;
+         status_opt            = AUDIOLIB_upSample_init_checkParams(handle, &in, &out, &kerInitArgs);
+         currentTestFail       = ((status_nat != AUDIOLIB_SUCCESS) || (status_opt != AUDIOLIB_SUCCESS));
          break;
       default:
          break;

@@ -30,8 +30,8 @@ def write_header_file(in0, out, testCase, headerFileName):
 
     The arrays are written from their actual numpy shapes, so this works for
     both layouts:
-      - planar      : in0 (inChannels, inSamples), out (inChannels, upFactor*inSamples)
-      - interleaved : in0 (inSamples, inChannels), out (upFactor*inSamples, inChannels)
+      - planar      : in0 (inChannels, inSamples), out (inChannels, upSampleRatio*inSamples)
+      - interleaved : in0 (inSamples, inChannels), out (upSampleRatio*inSamples, inChannels)
 
     Args:
         in0 (numpy.ndarray): input in memory layout

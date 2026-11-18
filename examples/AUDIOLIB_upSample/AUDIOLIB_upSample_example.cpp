@@ -45,15 +45,14 @@
 #include <stdint.h>
 
 /* upSample by zero insertion: input sample k is placed at output position
- * phase + k*upFactor; all other output positions are 0. */
-#define NUM_CH    (2)                       /* channels                          */
-#define NUM_SAMP  (4)                       /* input samples per channel         */
-#define UP_FACTOR (3)                       /* upsampling factor (>= 1)          */
-#define PHASE     (0)                       /* kept-sample offset, 0..upFactor-1 */
-#define OUT_SAMP  (UP_FACTOR * NUM_SAMP)    /* output samples per channel        */
-#define TOTAL_IN  (NUM_CH * NUM_SAMP)
+ * phase + k*upSampleRatio; all other output positions are 0. */
+#define NUM_CH (2)                           /* channels                          */
+#define NUM_SAMP (4)                         /* input samples per channel         */
+#define UPSAMPLE_RATIO (3)                   /* upsampling ratio (>= 1)          */
+#define PHASE (0)                            /* kept-sample offset, 0..upSampleRatio-1 */
+#define OUT_SAMP (UPSAMPLE_RATIO * NUM_SAMP) /* output samples per channel        */
+#define TOTAL_IN (NUM_CH * NUM_SAMP)
 #define TOTAL_OUT (NUM_CH * OUT_SAMP)
-
 
 /******************************************************************************/
 /*                                                                            */
@@ -88,7 +87,7 @@ int main(void)
    /* ---------------------------------------------------------------------- */
    /* Case 1: PLANAR (isInterleave = 0)                                      */
    /*   in  : NUM_CH x NUM_SAMP        out : NUM_CH x OUT_SAMP                */
-   /*   ch0 [1 2 3 4] -> [1 0 0 2 0 0 3 0 0 4 0 0]  (upFactor=3, phase=0)     */
+   /*   ch0 [1 2 3 4] -> [1 0 0 2 0 0 3 0 0 4 0 0]  (upSampleRatio=3, phase=0)     */
    /* ---------------------------------------------------------------------- */
    bufParamsIn.data_type = AUDIOLIB_FLOAT32;
    bufParamsIn.dim_x     = NUM_SAMP; // samples
@@ -100,10 +99,10 @@ int main(void)
    bufParamsOut.dim_y     = NUM_CH;
    bufParamsOut.stride_y  = OUT_SAMP * sizeof(float);
 
-   kerInitArgs.funcStyle    = AUDIOLIB_FUNCTION_OPTIMIZED; // or AUDIOLIB_FUNCTION_NATC
-   kerInitArgs.upFactor     = UP_FACTOR;
-   kerInitArgs.phase        = PHASE;
-   kerInitArgs.isInterleave = 0;
+   kerInitArgs.funcStyle     = AUDIOLIB_FUNCTION_OPTIMIZED; // or AUDIOLIB_FUNCTION_NATC
+   kerInitArgs.upSampleRatio = UPSAMPLE_RATIO;
+   kerInitArgs.phase         = PHASE;
+   kerInitArgs.isInterleave  = 0;
 
    status = AUDIOLIB_upSample_init_checkParams(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
 
@@ -116,7 +115,7 @@ int main(void)
    if (status == AUDIOLIB_SUCCESS)
       status = AUDIOLIB_upSample_exec(handle, inPlanar, out);
 
-   printf("\n PLANAR (upFactor=%d, phase=%d) \n", UP_FACTOR, PHASE);
+   printf("\n PLANAR (upSampleRatio=%d, phase=%d) \n", UPSAMPLE_RATIO, PHASE);
    for (size_t c = 0; c < NUM_CH; c++) {
       printf("\n ch%zu: ", c);
       for (size_t n = 0; n < OUT_SAMP; n++) {
@@ -128,7 +127,7 @@ int main(void)
    /* ---------------------------------------------------------------------- */
    /* Case 2: INTERLEAVED (isInterleave = 1)                                 */
    /*   in  : NUM_SAMP x NUM_CH        out : OUT_SAMP x NUM_CH                */
-   /*   kept sample-rows land at output rows phase, phase+upFactor, ...       */
+   /*   kept sample-rows land at output rows phase, phase+upSampleRatio, ...       */
    /* ---------------------------------------------------------------------- */
    bufParamsIn.data_type = AUDIOLIB_FLOAT32;
    bufParamsIn.dim_x     = NUM_CH;   // channels
@@ -140,10 +139,10 @@ int main(void)
    bufParamsOut.dim_y     = OUT_SAMP;
    bufParamsOut.stride_y  = NUM_CH * sizeof(float);
 
-   kerInitArgs.funcStyle    = AUDIOLIB_FUNCTION_OPTIMIZED;
-   kerInitArgs.upFactor     = UP_FACTOR;
-   kerInitArgs.phase        = PHASE;
-   kerInitArgs.isInterleave = 1;
+   kerInitArgs.funcStyle     = AUDIOLIB_FUNCTION_OPTIMIZED;
+   kerInitArgs.upSampleRatio = UPSAMPLE_RATIO;
+   kerInitArgs.phase         = PHASE;
+   kerInitArgs.isInterleave  = 1;
 
    status = AUDIOLIB_upSample_init_checkParams(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
 
@@ -156,7 +155,7 @@ int main(void)
    if (status == AUDIOLIB_SUCCESS)
       status = AUDIOLIB_upSample_exec(handle, inInter, out);
 
-   printf("\n INTERLEAVED (upFactor=%d, phase=%d) \n", UP_FACTOR, PHASE);
+   printf("\n INTERLEAVED (upSampleRatio=%d, phase=%d) \n", UPSAMPLE_RATIO, PHASE);
    for (size_t r = 0; r < OUT_SAMP; r++) {
       printf("\n samp%2zu: ", r);
       for (size_t c = 0; c < NUM_CH; c++) {

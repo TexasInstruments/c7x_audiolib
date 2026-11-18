@@ -5,7 +5,7 @@
 /********************************************************************************
  *  @file     AUDIOLIB_upSample_ci.cpp
  *  @brief    Optimized C7x implementation of AUDIOLIB_upSample. Provides the
- *            interleaved variant, per-upFactor planar specializations, and a
+ *            interleaved variant, per-upSampleRatio planar specializations, and a
  *            generic planar fallback selected by AUDIOLIB_upSample_init.
  *  @version  0.1 - 2025 : Initial Version
  ********************************************************************************/
@@ -45,35 +45,37 @@ void AUDIOLIB_upSample_perfEst(AUDIOLIB_kernelHandle handle, uint64_t *archCycle
       upSampleTeardownCycles  = 1 + 1 + 1;
    }
    else {
-      if (pKerPrivArgs->upFactor == 2U || ((pKerPrivArgs->upFactor == 4U) && (pKerPrivArgs->dataType == AUDIOLIB_FLOAT32))) {
+      if (pKerPrivArgs->upSampleRatio == 2U ||
+          ((pKerPrivArgs->upSampleRatio == 4U) && (pKerPrivArgs->dataType == AUDIOLIB_FLOAT32))) {
          upSampleStartupCycles   = 25 + 3;
          upSampleOperationCycles = 4 + nVecs * 2;
          upSampleTeardownCycles  = 2 + 1 + 2;
       }
-      else if (pKerPrivArgs->upFactor == 3U ||
-               ((pKerPrivArgs->upFactor == 6U) && (pKerPrivArgs->dataType == AUDIOLIB_FLOAT32))) {
+      else if (pKerPrivArgs->upSampleRatio == 3U ||
+               ((pKerPrivArgs->upSampleRatio == 6U) && (pKerPrivArgs->dataType == AUDIOLIB_FLOAT32))) {
          upSampleStartupCycles   = 25 + 1;
          upSampleOperationCycles = 8 + nVecs * 3;
          upSampleTeardownCycles  = 4 + 3 + 3;
       }
       else if (pKerPrivArgs->dataType == AUDIOLIB_FLOAT32) {
 
-         if (pKerPrivArgs->upFactor == 5U || pKerPrivArgs->upFactor == 10U) {
+         if (pKerPrivArgs->upSampleRatio == 5U || pKerPrivArgs->upSampleRatio == 10U) {
             upSampleStartupCycles   = 26 + 3;
             upSampleOperationCycles = 4 + nVecs * 5;
             upSampleTeardownCycles  = 2 + 5 + 2;
          }
-         else if (pKerPrivArgs->upFactor == 7U || pKerPrivArgs->upFactor == 14U) {
+         else if (pKerPrivArgs->upSampleRatio == 7U || pKerPrivArgs->upSampleRatio == 14U) {
             upSampleStartupCycles   = 26 + 1;
             upSampleOperationCycles = 5 + nVecs * 7;
             upSampleTeardownCycles  = 4 + 7 + 2;
          }
-         else if (pKerPrivArgs->upFactor == 8U || pKerPrivArgs->upFactor == 16U || pKerPrivArgs->upFactor == 24U) {
+         else if (pKerPrivArgs->upSampleRatio == 8U || pKerPrivArgs->upSampleRatio == 16U ||
+                  pKerPrivArgs->upSampleRatio == 24U) {
             upSampleStartupCycles   = 26 + 2;
             upSampleOperationCycles = 1 + nVecs * 1;
             upSampleTeardownCycles  = 3;
          }
-         else if (pKerPrivArgs->upFactor == 12U) {
+         else if (pKerPrivArgs->upSampleRatio == 12U) {
             upSampleStartupCycles   = 25 + 2;
             upSampleOperationCycles = 4 + nVecs * 6;
             upSampleTeardownCycles  = 8 + 1 + 2;
@@ -86,27 +88,27 @@ void AUDIOLIB_upSample_perfEst(AUDIOLIB_kernelHandle handle, uint64_t *archCycle
          }
       }
       else {
-         if (pKerPrivArgs->upFactor == 4U) {
+         if (pKerPrivArgs->upSampleRatio == 4U) {
             upSampleStartupCycles   = 25 + 4;
             upSampleOperationCycles = 4 + nVecs * 4;
             upSampleTeardownCycles  = 4 + 3;
          }
-         else if (pKerPrivArgs->upFactor == 5U) {
+         else if (pKerPrivArgs->upSampleRatio == 5U) {
             upSampleStartupCycles   = 26 + 1;
             upSampleOperationCycles = 4 + nVecs * 5;
             upSampleTeardownCycles  = 3 + 5 + 2;
          }
-         else if (pKerPrivArgs->upFactor == 6U) {
+         else if (pKerPrivArgs->upSampleRatio == 6U) {
             upSampleStartupCycles   = 26 + 3;
             upSampleOperationCycles = 5 + nVecs * 6;
             upSampleTeardownCycles  = 3 + 6 + 2;
          }
-         else if (pKerPrivArgs->upFactor == 7U) {
+         else if (pKerPrivArgs->upSampleRatio == 7U) {
             upSampleStartupCycles   = 26 + 3;
             upSampleOperationCycles = 8 + nVecs * 8;
             upSampleTeardownCycles  = 8 + 1 + 2;
          }
-         else if (pKerPrivArgs->upFactor == 8U) {
+         else if (pKerPrivArgs->upSampleRatio == 8U) {
             upSampleStartupCycles   = 26 + 3;
             upSampleOperationCycles = 5 + nVecs * 8;
             upSampleTeardownCycles  = 3 + 8 + 2;
@@ -176,9 +178,9 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
    __SE_VECLEN  SE_VECLEN  = c7x::se_veclen<vec>::value;
    __SA_VECLEN  SA_VECLEN  = c7x::sa_veclen<vec>::value;
 
-   uint32_t upFactor  = pKerPrivArgs->upFactor;
-   int32_t  strideIn  = pKerPrivArgs->strideIn;
-   int32_t  strideOut = 0;
+   uint32_t upSampleRatio = pKerPrivArgs->upSampleRatio;
+   int32_t  strideIn      = pKerPrivArgs->strideIn;
+   int32_t  strideOut     = 0;
 
    pKerPrivArgs->numZeroFillVecs          = 0;
    __SE_TEMPLATE_v1 seIn                  = __gen_SE_TEMPLATE_v1();
@@ -192,20 +194,25 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
       uint32_t chnPerVec   = (numChannels < eleCount) ? numChannels : eleCount;
       uint32_t vecsPerRow  = AUDIOLIB_ceilingDiv(numChannels, eleCount);
       strideOut            = pKerPrivArgs->strideOut;
-      uint32_t outNumRows  = upFactor * numSamples;
+      uint32_t outNumRows  = upSampleRatio * numSamples;
 
       seIn.ELETYPE = SE_ELETYPE;
       seIn.VECLEN  = SE_VECLEN;
       saOut.VECLEN = SA_VECLEN;
 
-      seIn.ICNT0         = chnPerVec;
-      seIn.ICNT1         = numSamples;
-      seIn.DIM1          = strideIn;
-      seIn.ICNT2         = vecsPerRow;
-      seIn.DIM2          = eleCount;
-      seIn.DIMFMT        = __SE_DIMFMT_3D;
-      seIn.LEZR          = __SE_LEZR_ICNT0;
-      seIn.LEZR_CNT      = upFactor - 1;
+      seIn.ICNT0  = chnPerVec;
+      seIn.ICNT1  = numSamples;
+      seIn.DIM1   = strideIn;
+      seIn.ICNT2  = vecsPerRow;
+      seIn.DIM2   = eleCount;
+      seIn.DIMFMT = __SE_DIMFMT_3D;
+      if (upSampleRatio > 1U) {
+         seIn.LEZR     = __SE_LEZR_ICNT0;
+         seIn.LEZR_CNT = upSampleRatio - 1;
+      }
+      else {
+         /*Do nothing*/
+      }
       seIn.DECDIM1_WIDTH = numChannels;
       seIn.DECDIM1       = __SE_DECDIM_DIM3;
 
@@ -245,36 +252,38 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
       if (pKerPrivArgs->useNonInterleave == 1U) {
          numChannels = 1;
          numSamples  = pKerPrivArgs->dimYIn;
-         strideOut   = numSamples * upFactor; /*To handle the phase case of interleave && 1 CH && NotAlign*/
+         strideOut   = numSamples * upSampleRatio; /*To handle the phase case of interleave && 1 CH && NotAlign*/
          strideIn    = pKerPrivArgs->dimYIn;
       }
       else {
          strideOut = pKerPrivArgs->strideOut;
       }
-      uint32_t       outSamples    = upFactor * numSamples;
-      const bool     isFloat32     = (pKerPrivArgs->dataType == AUDIOLIB_FLOAT32);
-      const bool     isFloat64     = (pKerPrivArgs->dataType == AUDIOLIB_FLOAT64);
-      const bool     isLowUpFactor = (upFactor == 2U) || (upFactor == 3U) || (upFactor == 5U) || (upFactor == 7U);
+      uint32_t   outSamples = upSampleRatio * numSamples;
+      const bool isFloat32  = (pKerPrivArgs->dataType == AUDIOLIB_FLOAT32);
+      const bool isFloat64  = (pKerPrivArgs->dataType == AUDIOLIB_FLOAT64);
+      const bool isLowUpSampleRatio =
+          (upSampleRatio == 2U) || (upSampleRatio == 3U) || (upSampleRatio == 5U) || (upSampleRatio == 7U);
       /* The promoted path specifically handles 6, 10, 14 for Float32*/
-      const bool isPromotedPath = ((upFactor == 4U) || (upFactor == 6U) || (upFactor == 10U) ||
-                                   (upFactor == 12U) || (upFactor == 14U)) && isFloat32;
-      const bool isSpecialF64 = ((upFactor == 4U) || (upFactor == 6U) || (upFactor == 8U)) && isFloat64;
+      const bool isPromotedPath = ((upSampleRatio == 4U) || (upSampleRatio == 6U) || (upSampleRatio == 10U) ||
+                                   (upSampleRatio == 12U) || (upSampleRatio == 14U)) &&
+                                  isFloat32;
+      const bool isSpecialF64 = ((upSampleRatio == 4U) || (upSampleRatio == 6U) || (upSampleRatio == 8U)) && isFloat64;
 
       /* Check if current setup meets execution criteria */
-      if (isLowUpFactor || isSpecialF64 || isPromotedPath) {
+      if (isLowUpSampleRatio || isSpecialF64 || isPromotedPath) {
          uint32_t mul2;
-         uint32_t factor;
+         uint32_t ratioPerStep;
          if (isPromotedPath) {
-            mul2                       = 2;
-            const uint32_t upFactorBy2 = upFactor >> 1;
-            factor                     = upFactorBy2;
-            seIn.VECLEN                = c7x::se_veclen<float4>::value;
-            seIn.PROMOTE               = __SE_PROMOTE_2X_ZEROEXT;
+            mul2                            = 2;
+            const uint32_t upSampleRatioBy2 = upSampleRatio >> 1;
+            ratioPerStep                    = upSampleRatioBy2;
+            seIn.VECLEN                     = c7x::se_veclen<float4>::value;
+            seIn.PROMOTE                    = __SE_PROMOTE_2X_ZEROEXT;
          }
          else {
-            mul2        = 1;
-            factor      = upFactor;
-            seIn.VECLEN = SE_VECLEN;
+            mul2         = 1;
+            ratioPerStep = upSampleRatio;
+            seIn.VECLEN  = SE_VECLEN;
          }
 
          seIn.ELETYPE       = SE_ELETYPE;
@@ -288,8 +297,8 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
          seIn.DECDIM1       = __SE_DECDIM_DIM1;
 
          saOut.VECLEN        = SA_VECLEN;
-         saOut.ICNT0         = eleCount * factor;
-         saOut.DIM1          = eleCount * factor;
+         saOut.ICNT0         = eleCount * ratioPerStep;
+         saOut.DIM1          = eleCount * ratioPerStep;
          saOut.ICNT1         = ((AUDIOLIB_ceilingDiv(numSamples, eleCount)) * mul2);
          saOut.DIM2          = strideOut;
          saOut.ICNT2         = numChannels;
@@ -301,7 +310,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
          *(__SA_TEMPLATE_v1 *) ((uint8_t *) pBlock + SE_SA0_PARAM_OFFSET) = saOut;
          pKerPrivArgs->nVecs = numChannels * (AUDIOLIB_ceilingDiv(numSamples, eleCount)) * mul2;
       }
-      else if (((upFactor == 8U) || (upFactor == 16U) || (upFactor == 24U)) && isFloat32) {
+      else if (((upSampleRatio == 8U) || (upSampleRatio == 16U) || (upSampleRatio == 24U)) && isFloat32) {
 
          seIn.ICNT0         = 1;
          seIn.ICNT1         = numSamples;
@@ -313,13 +322,13 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
          seIn.VECLEN        = SE_VECLEN;
          seIn.DECDIM1_WIDTH = numSamples;
          seIn.DECDIM1       = __SE_DECDIM_DIM1;
-         seIn.LEZR          = (upFactor == 8U) ? __SE_LEZR_OFF : __SE_LEZR_ICNT0;
-         seIn.LEZR_CNT      = (upFactor >> 3U) - 1U;
+         seIn.LEZR          = (upSampleRatio == 8U) ? __SE_LEZR_OFF : __SE_LEZR_ICNT0;
+         seIn.LEZR_CNT      = (upSampleRatio >> 3U) - 1U;
 
          saOut.VECLEN        = SA_VECLEN;
          saOut.ICNT0         = eleCount;
          saOut.DIM1          = eleCount;
-         saOut.ICNT1         = (upFactor >> 3U) * (numSamples);
+         saOut.ICNT1         = (upSampleRatio >> 3U) * (numSamples);
          saOut.DIM2          = strideOut;
          saOut.ICNT2         = numChannels;
          saOut.DIMFMT        = __SA_DIMFMT_3D;
@@ -328,7 +337,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
 
          *(__SE_TEMPLATE_v1 *) ((uint8_t *) pBlock + SE_SE0_PARAM_OFFSET) = seIn;
          *(__SA_TEMPLATE_v1 *) ((uint8_t *) pBlock + SE_SA0_PARAM_OFFSET) = saOut;
-         pKerPrivArgs->nVecs = (numSamples) * (upFactor >> 3) * numChannels;
+         pKerPrivArgs->nVecs = (numSamples) * (upSampleRatio >> 3) * numChannels;
       }
       else {
          pKerPrivArgs->genericNonInterleaveCase = 1;
@@ -350,7 +359,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
 
          saOut.ICNT0  = 1;
          saOut.ICNT1  = numSamples;
-         saOut.DIM1   = upFactor;
+         saOut.DIM1   = upSampleRatio;
          saOut.ICNT2  = numChannels;
          saOut.DIM2   = strideOut;
          saOut.VECLEN = SA_VECLEN;
@@ -366,7 +375,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci(AUDIOLIB_kernelHandle             hand
       if (pKerPrivArgs->genericNonInterleaveCase == 0U) {
          pKerPrivArgs->phaseZeroFillVecs = AUDIOLIB_ceilingDiv(pKerPrivArgs->phase, eleCount) * numChannels;
       }
-      pKerPrivArgs->phaseOffset       = (int32_t) pKerPrivArgs->phase;
+      pKerPrivArgs->phaseOffset = (int32_t) pKerPrivArgs->phase;
       if ((pKerPrivArgs->phase > 0U) && (pKerPrivArgs->genericNonInterleaveCase == 0U)) {
          saPhase.VECLEN = SA_VECLEN;
          saPhase.ICNT0  = pKerPrivArgs->phase;
@@ -391,7 +400,7 @@ template AUDIOLIB_STATUS AUDIOLIB_upSample_init_ci<double>(AUDIOLIB_kernelHandle
                                                            const AUDIOLIB_bufParams2D_t     *bufParamsOut,
                                                            const AUDIOLIB_upSample_InitArgs *pKerInitArgs);
 
-/*-----------------------------------INTERLEAVE DATA FORMAT UPFACTOR ------------------------*/
+/*-----------------------------------INTERLEAVE DATA FORMAT UPSAMPLE RATIO ------------------------*/
 template <bool hasPhase, typename dataType>
 AUDIOLIB_STATUS
 AUDIOLIB_upSample_execInterleave_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut)
@@ -442,10 +451,10 @@ template AUDIOLIB_STATUS AUDIOLIB_upSample_execInterleave_ci<false, double>(AUDI
                                                                             void *restrict pIn,
                                                                             void *restrict pOut);
 
-/* ------------------------ NONINTERLEAVE DATA FORMAT UPFACTOR -------------------------*/
+/* ------------------------ NONINTERLEAVE DATA FORMAT UPSAMPLE RATIO -------------------------*/
 /* ============================================================================
-            UPFACTOR 2 FLOAT AND DOUBLE SPECIALIZATION
-   ============================================================================*/
+   UPSAMPLE RATIO 2 FLOAT AND DOUBLE SPECIALIZATION
+   ============================================================================ */
 template <bool hasPhase, typename dataType>
 AUDIOLIB_STATUS AUDIOLIB_upSample2_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut)
 {
@@ -501,9 +510,9 @@ AUDIOLIB_upSample2_exec_ci<false, float>(AUDIOLIB_kernelHandle handle, void *res
 template AUDIOLIB_STATUS
 AUDIOLIB_upSample2_exec_ci<false, double>(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-/*============================================================================
-/ UPFACTOR 3 FLOAT AND DOUBLE SPECIALIZATION
-/ ============================================================================*/
+/* ============================================================================
+   UPSAMPLE RATIO 3 FLOAT AND DOUBLE SPECIALIZATION
+   ============================================================================ */
 template <bool hasPhase, typename dataType>
 AUDIOLIB_STATUS AUDIOLIB_upSample3_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut)
 {
@@ -574,9 +583,9 @@ AUDIOLIB_upSample3_exec_ci<false, float>(AUDIOLIB_kernelHandle handle, void *res
 template AUDIOLIB_STATUS
 AUDIOLIB_upSample3_exec_ci<false, double>(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-// ============================================================================
-// UPFACTOR 4 DOUBLE SPECIALIZATION
-// ============================================================================
+/* ============================================================================
+   UPSAMPLE RATIO 4 DOUBLE SPECIALIZATION
+   ============================================================================ */
 
 template <bool hasPhase, typename dataType>
 AUDIOLIB_STATUS AUDIOLIB_upSample4_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut)
@@ -639,9 +648,9 @@ AUDIOLIB_upSample4_exec_ci<true, double>(AUDIOLIB_kernelHandle handle, void *res
 template AUDIOLIB_STATUS
 AUDIOLIB_upSample4_exec_ci<false, double>(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-// ============================================================================
-// UPFACTOR 5 FLOAT SPECIALIZATION
-// ============================================================================
+/* ============================================================================
+   UPSAMPLE RATIO 5 FLOAT SPECIALIZATION
+   ============================================================================ */
 
 template <bool hasPhase, typename dataType> struct AUDIOLIB_nonInterleaveUpSample5;
 template <bool hasPhase> struct AUDIOLIB_nonInterleaveUpSample5<hasPhase, float> {
@@ -715,9 +724,9 @@ template <bool hasPhase> struct AUDIOLIB_nonInterleaveUpSample5<hasPhase, float>
    }
 };
 
-// ============================================================================
-// UPFACTOR 5 DOUBLE SPECIALIZATION
-// ============================================================================
+/* ============================================================================
+   UPSAMPLE RATIO 5 DOUBLE SPECIALIZATION
+   ============================================================================ */
 
 template <bool hasPhase> struct AUDIOLIB_nonInterleaveUpSample5<hasPhase, double> {
    static inline AUDIOLIB_STATUS execute(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut)

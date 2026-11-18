@@ -12,22 +12,22 @@
  * 256-bit vector length and are not directly applicable to wider vector
  * hardware.
  *
- * In addition, the float implementations for upsample factors 8, 16, and 24
+ * In addition, the float implementations for upsample ratios 8, 16, and 24
  * are optimized by leveraging a fixed vector length of 8 float elements
  * (256 bits). These implementations are also specific to 256-bit vector
  * hardware.
  *
  * Float:
- *   - Upsample factors 3, 5, 6, 7, 10, 12, and 14 use the permute-based
+ *   - Upsample ratios 3, 5, 6, 7, 10, 12, and 14 use the permute-based
  *     implementation.
- *   - Upsample factors 8, 16, and 24 use a vector-length-specific
+ *   - Upsample ratios 8, 16, and 24 use a vector-length-specific
  *     implementation based on a fixed 256-bit vector length.
- *   - All remaining upsample factors use the generic implementation.
+ *   - All remaining upsample ratios use the generic implementation.
  *
  * Double:
- *   - Upsample factors 3, 4, 5, 6, 7, and 8 use the permute-based
+ *   - Upsample ratios 3, 4, 5, 6, 7, and 8 use the permute-based
  *     implementation.
- *   - All remaining upsample factors use the generic implementation.
+ *   - All remaining upsample ratios use the generic implementation.
  *
  * For vector hardware wider than 256 bits, the permute masks and
  * vector-length-specific implementations must be redesigned to match the
@@ -54,7 +54,7 @@
  ******************************************************************************/
 
 /*--------------------------------------------------------------------------*/
-/* Double Permute  UPFACTOR 3: {} */
+/* Double Permute  UPSAMPLE RATIO 3: {} */
 /*--------------------------------------------------------------------------*/
 static const uint8_t upSampleRatio3_FloatPermute0[32] = {0,  1,  2, 3, 12, 13, 14, 15, 16, 17, 18,
                                                          19, 4,  5, 6, 7,  12, 13, 14, 15, 16, 17,
@@ -86,7 +86,7 @@ static const uint8_t upSampleRatio3_SelDouble1[4] = {1, 1, 0, 1};
 static const uint8_t upSampleRatio3_SelDouble2[4] = {1, 1, 1, 0};
 
 /*--------------------------------------------------------------------------*/
-/* Double Permute  UPFACTOR 4: {} */
+/* Double Permute  UPSAMPLE RATIO 4: {} */
 /*--------------------------------------------------------------------------*/
 static const uint8_t upSampleRatio4_DoublePermute0[32] = {0,  1,  2,  3,  4,  5,  6,  7,  16, 17, 18,
                                                           19, 20, 21, 22, 23, 16, 17, 18, 19, 20, 21,
@@ -97,7 +97,7 @@ static const uint8_t upSampleRatio4_DoublePermute1[32] = {8,  9,  10, 11, 12, 13
                                                           22, 23, 16, 17, 18, 19, 20, 21, 22, 23};
 
 /*--------------------------------------------------------------------------*/
-/* Double Permute  UPFACTOR 5: {} */
+/* Double Permute  UPSAMPLE RATIO 5: {} */
 /*--------------------------------------------------------------------------*/
 static const uint8_t upSampleRatio5_FloatPermute0[32] = {0,  1,  2,  3,  16, 17, 18, 19, 16, 17, 18,
                                                          19, 16, 17, 18, 19, 16, 17, 18, 19, 4,  5,
@@ -127,7 +127,7 @@ static const uint8_t upSampleRatio5_SelDouble2[8] = {1, 1, 0, 1};
 static const uint8_t upSampleRatio5_SelDouble3[8] = {1, 1, 1, 0};
 
 /*--------------------------------------------------------------------------*/
-/* Double Permute  UPFACTOR 6: {} */
+/* Double Permute  UPSAMPLE RATIO 6: {} */
 /*--------------------------------------------------------------------------*/
 static const uint8_t upSampleRatio6_FloatPermute0[32] = {0,  1,  2,  3,  16, 17, 18, 19, 16, 17, 18,
                                                          19, 16, 17, 18, 19, 16, 17, 18, 19, 16, 17,
@@ -146,7 +146,7 @@ static const uint8_t upSampleRatio6_DoublePermute1[32] = {16, 17, 18, 19, 20, 21
                                                           19, 20, 21, 22, 23, 8,  9,  10, 11, 12, 13,
                                                           14, 15, 16, 17, 18, 19, 20, 21, 22, 23};
 /*--------------------------------------------------------------------------*/
-/* MASK  UPFACTOR 7: {} */
+/* MASK  UPSAMPLE RATIO 7: {} */
 /*--------------------------------------------------------------------------*/
 static const uint8_t upSampleRatio7_FloatPermute0[32] = {0,  1,  2,  3,  16, 17, 18, 19, 16, 17, 18, 19, 16, 17, 18, 19,
                                                          16, 17, 18, 19, 16, 17, 18, 19, 16, 17, 18, 19, 4,  5,  6,  7};
@@ -185,7 +185,7 @@ static const uint8_t upSampleRatio7_DoublePermute3[32] = {16, 17, 18, 19, 20, 21
                                                           22, 23, 16, 17, 18, 19, 20, 21, 22, 23};
 
 /*--------------------------------------------------------------------------*/
-/* Double Permute  UPFACTOR 8 {} */
+/* Double Permute  UPSAMPLE RATIO 8 {} */
 /*--------------------------------------------------------------------------*/
 static const uint8_t upSampleRatio8_DoublePermute0[32] = {0,  1,  2,  3,  4,  5,  6,  7,  16, 17, 18,
                                                           19, 20, 21, 22, 23, 16, 17, 18, 19, 20, 21,
