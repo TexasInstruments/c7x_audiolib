@@ -132,9 +132,6 @@ AUDIOLIB_STATUS AUDIOLIB_gainNChTrimSmoothing_set(AUDIOLIB_kernelHandle         
          if (targetGain < 0.0f) {
             status = AUDIOLIB_ERR_INVALID_VALUE;
          }
-         if ((pKerSetArgs->initialGain != NULL) && (pKerSetArgs->initialGain[ch] < 0.0f)) {
-            status = AUDIOLIB_ERR_INVALID_VALUE;
-         }
       }
    }
 
@@ -152,20 +149,16 @@ AUDIOLIB_STATUS AUDIOLIB_gainNChTrimSmoothing_set(AUDIOLIB_kernelHandle         
       pKerPrivArgs->smoothingCoeff = prevWeight;
 
       for (uint32_t ch = 0; ch < pKerPrivArgs->numChannels; ch++) {
-         if (pKerSetArgs->initialGain != NULL) {
-            /* Seed the channel at rest on the given gain. */
-            pKerPrivArgs->currentGain[ch]          = pKerSetArgs->initialGain[ch];
-            pKerPrivArgs->targetGain[ch]           = pKerSetArgs->initialGain[ch];
-            pKerPrivArgs->gainStep[ch]             = 1.0f;
-            pKerPrivArgs->remainingFadeSamples[ch] = 0;
-         }
-
          float targetGain = pKerSetArgs->masterGain * pKerSetArgs->trimGain[ch];
 
          if (pKerSetArgs->fadeType == AUDIOLIB_GAINNCHTRIMSMOOTHING_FADE_TYPE_SMOOTH) {
             pKerPrivArgs->targetGain[ch]           = targetGain;
             pKerPrivArgs->gainStep[ch]             = 1.0f;
             pKerPrivArgs->remainingFadeSamples[ch] = 0;
+            // fadeTime 0: apply the target at once
+            if (prevWeight == 0.0f) {
+               pKerPrivArgs->currentGain[ch] = targetGain;
+            }
             continue;
          }
 

@@ -19,7 +19,7 @@ extern "C" {
  * @details
  * The kernel computes
  * $$ y[n] = x[n] \cdot G[n] $$
- * where \f$G[n]\f$ moves from `currentGain` toward `targetGain` over `fadeTime`. Ramping
+ * where \f$G[n]\f$ moves from the running gain toward `targetGain` over `fadeTime`. Ramping
  * the gain rather than stepping it avoids the click that a discontinuous gain change
  * produces. SYMMETRIC needs strictly positive gains; SMOOTH accepts any finite gains,
  * so it can also fade to or from silence (gain 0).
@@ -27,6 +27,9 @@ extern "C" {
  * State is carried across calls: \f$G[n]\f$ resumes where the previous frame ended, so a
  * ramp longer than one frame spans frames seamlessly. Once the target is reached the gain
  * stays there until the next @ref AUDIOLIB_gainSmoothing_set.
+ *
+ * The running gain is 1.0 after init. To start at another gain, call set() with that
+ * gain and fadeTime 0 before the first exec().
  *
  * @image html AUDIOLIB_gainSmoothing.svg "Gain smoothing"
  *
@@ -64,7 +67,7 @@ extern "C" {
  */
 typedef enum {
    /** @brief Geometric ramp: constant dB per sample, reaches the target exactly at
-    *        fadeTime. Requires currentGain > 0 and targetGain > 0. */
+    *        fadeTime. Requires the running gain > 0 and targetGain > 0. */
    AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC = 0,
    /** @brief One-pole approach: asymptotic, and fadeTime is a time constant rather than
     *        a duration. Accepts any finite gain values. */
@@ -91,10 +94,7 @@ typedef struct {
  * @details This structure is used with @ref AUDIOLIB_gainSmoothing_set to start a new gain ramp.
  */
 typedef struct {
-   /** @brief The gain the ramp starts from. Applied on the first exec() after set();
-    *        later frames continue from the kernel's internal running gain. */
-   float currentGain;
-   /** @brief The gain the ramp moves toward. */
+   /** @brief The gain the ramp moves toward, starting from the kernel's running gain. */
    float targetGain;
    /** @brief SYMMETRIC: total ramp duration in ms. SMOOTH: one-pole time constant in ms.
     *        A value of 0 disables ramping and applies targetGain directly. Must be >= 0. */
@@ -189,8 +189,8 @@ AUDIOLIB_gainSmoothing_init_checkParams(AUDIOLIB_kernelHandle                  h
  * @retval AUDIOLIB_SUCCESS           Parameters accepted and applied.
  * @retval AUDIOLIB_ERR_NULL_POINTER  handle or pKerSetArgs is NULL.
  * @retval AUDIOLIB_ERR_INVALID_VALUE fadeType out of range, fadeTime < 0, or - for
- *                                    SYMMETRIC only - currentGain <= 0 or targetGain <= 0,
- *                                    which would make the geometric ramp produce inf/NaN.
+ *                                    SYMMETRIC only - targetGain <= 0, or a ramp (fadeTime > 0)
+ *                                    from a running gain <= 0, which would produce inf/NaN.
  */
 AUDIOLIB_STATUS AUDIOLIB_gainSmoothing_set(AUDIOLIB_kernelHandle handle, AUDIOLIB_gainSmoothing_SetArgs *pKerSetArgs);
 

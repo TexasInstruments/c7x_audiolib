@@ -88,16 +88,14 @@ int main(void)
    if (status == AUDIOLIB_SUCCESS)
       status = AUDIOLIB_gainNChTrimSmoothing_init(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
 
-   // SYMMETRIC: start both channels at unity and ramp to master * trim over 2 ms
+   // SYMMETRIC: both channels start at unity (set by init) and ramp to master * trim over 2 ms
    // (16 samples at 8 kHz, i.e. two frames), constant dB per sample
-   float initialGain[NUM_CHANNELS] = {1.0f, 1.0f};
-   float trimGain[NUM_CHANNELS]    = {0.5f, 0.25f};
+   float trimGain[NUM_CHANNELS] = {0.5f, 0.25f};
 
-   kerSetArgs.initialGain = initialGain;
-   kerSetArgs.trimGain    = trimGain;
-   kerSetArgs.masterGain  = 1.0f;
-   kerSetArgs.fadeTime    = 2.0f;
-   kerSetArgs.fadeType    = AUDIOLIB_GAINNCHTRIMSMOOTHING_FADE_TYPE_SYMMETRIC;
+   kerSetArgs.trimGain   = trimGain;
+   kerSetArgs.masterGain = 1.0f;
+   kerSetArgs.fadeTime   = 2.0f;
+   kerSetArgs.fadeType   = AUDIOLIB_GAINNCHTRIMSMOOTHING_FADE_TYPE_SYMMETRIC;
 
    if (status == AUDIOLIB_SUCCESS)
       status = AUDIOLIB_gainNChTrimSmoothing_set(handle, &kerSetArgs);
@@ -107,15 +105,14 @@ int main(void)
       runFrames(handle, in, out, NUM_FRAMES);
    }
 
-   // SMOOTH: keep the running gains (initialGain NULL) and approach a new master gain
+   // SMOOTH: fade from the running gains and approach a new master gain
    // with a 1 ms time constant; the gain never snaps to the target
    float trimGainSmooth[NUM_CHANNELS] = {1.0f, 1.0f};
 
-   kerSetArgs.initialGain = NULL;
-   kerSetArgs.trimGain    = trimGainSmooth;
-   kerSetArgs.masterGain  = 0.8f;
-   kerSetArgs.fadeTime    = 1.0f;
-   kerSetArgs.fadeType    = AUDIOLIB_GAINNCHTRIMSMOOTHING_FADE_TYPE_SMOOTH;
+   kerSetArgs.trimGain   = trimGainSmooth;
+   kerSetArgs.masterGain = 0.8f;
+   kerSetArgs.fadeTime   = 1.0f;
+   kerSetArgs.fadeType   = AUDIOLIB_GAINNCHTRIMSMOOTHING_FADE_TYPE_SMOOTH;
 
    if (status == AUDIOLIB_SUCCESS)
       status = AUDIOLIB_gainNChTrimSmoothing_set(handle, &kerSetArgs);

@@ -48,6 +48,7 @@ reference implementation under `test/AUDIOLIB_idat_gen/AUDIOLIB_<kernel>/` for t
 |--------|-------------|
 | `AUDIOLIB_gain` | Apply scalar gain to a single audio channel |
 | `AUDIOLIB_gainNCh` | Apply gain to multiple audio channels |
+| `AUDIOLIB_gainNChSmoothing` | Multi-channel gain with smooth per-channel fades |
 | `AUDIOLIB_gainNChTrim` | Multi-channel gain with trim adjustment |
 | `AUDIOLIB_balance` | Left/right channel balance control |
 | `AUDIOLIB_balanceFader` | Balance control with fader |

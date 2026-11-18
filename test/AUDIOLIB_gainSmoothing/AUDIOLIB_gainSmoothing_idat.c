@@ -149,11 +149,11 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefOutCase1,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
     1024,                                             // Samples per channel
-    8,                                                // Number of Channels
-    3.002,                                            // currentGain
-    6.21,                                             // targetGain
-    32000,                                            // Sampling Rate
-    200.0,                                            // fadeTime
+    1,                                                // Number of Channels
+    0.5,                                              // currentGain
+    2.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    10.0,                                             // fadeTime
     0,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
     AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
@@ -171,20 +171,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase2,                                 // staticIn
     staticRefOutCase2,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    1,                                                // Number of Channels
-    10.11,                                            // currentGain
-    12.12,                                            // targetGain
-    32000,                                            // Sampling Rate
-    201.0,                                            // fadeTime
+    1000,                                             // Samples per channel
+    2,                                                // Number of Channels
+    4.0,                                              // currentGain
+    0.25,                                             // targetGain
+    48000,                                            // Sampling Rate
+    50.0,                                             // fadeTime
     0,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    AUDIOLIB_CALC_STRIDE (1000 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
+    AUDIOLIB_CALC_STRIDE (1000 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     2,                                                // test ID
-    3,                                                // numExecReps
+    4,                                                // numExecReps
     },
 #endif
 
@@ -194,16 +194,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase3,                                 // staticIn
     staticRefOutCase3,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    2,                                                // Number of Channels
-    3.002,                                            // currentGain
-    6.21,                                             // targetGain
-    32000,                                            // Sampling Rate
-    202.0,                                            // fadeTime
+    129,                                              // Samples per channel
+    3,                                                // Number of Channels
+    0.1,                                              // currentGain
+    1.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    100.0,                                            // fadeTime
     0,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    AUDIOLIB_CALC_STRIDE (129 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
+    AUDIOLIB_CALC_STRIDE (129 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     3,                                                // test ID
@@ -217,47 +217,45 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase4,                                 // staticIn
     staticRefOutCase4,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    3,                                                // Number of Channels
-    10.11,                                            // currentGain
-    12.12,                                            // targetGain
-    32000,                                            // Sampling Rate
-    203.0,                                            // fadeTime
+    17,                                               // Samples per channel
+    7,                                                // Number of Channels
+    2.0,                                              // currentGain
+    1.5,                                              // targetGain
+    48000,                                            // Sampling Rate
+    1.0,                                              // fadeTime
     0,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    AUDIOLIB_CALC_STRIDE (17 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (17 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     4,                                                // test ID
-    3,                                                // numExecReps
+    4,                                                // numExecReps
     },
 #endif
 
-#if !defined(__C7100__)
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 5))
    {
     STATIC,                                           // Test Pattern
     staticRefInCase5,                                 // staticIn
     staticRefOutCase5,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    4,                                                // Number of Channels
-    9.7,                                              // currentGain
-    10.9,                                             // targetGain
+    7,                                                // Samples per channel
+    8,                                                // Number of Channels
+    1.0,                                              // currentGain
+    3.0,                                              // targetGain
     16000,                                            // Sampling Rate
-    204.0,                                            // fadeTime
+    0.5,                                              // fadeTime
     0,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    AUDIOLIB_CALC_STRIDE (7 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (7 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     5,                                                // test ID
-    10,                                               // numExecReps
+    3,                                                // numExecReps
     },
 #endif
-#endif // if !defined(__C7100__)
 
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 6))
    {
@@ -265,16 +263,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase6,                                 // staticIn
     staticRefOutCase6,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    8,                                                // Number of Channels
-    3.002,                                            // currentGain
-    6.21,                                             // targetGain
-    32000,                                            // Sampling Rate
-    205.0,                                            // fadeTime
+    256,                                              // Samples per channel
+    17,                                               // Number of Channels
+    10.0,                                             // currentGain
+    0.001,                                            // targetGain
+    48000,                                            // Sampling Rate
+    3.0,                                              // fadeTime
     0,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    AUDIOLIB_CALC_STRIDE (256 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
+    AUDIOLIB_CALC_STRIDE (256 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     6,                                                // test ID
@@ -288,20 +286,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase7,                                 // staticIn
     staticRefOutCase7,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    1,                                                // Number of Channels
-    10.11,                                            // currentGain
-    12.12,                                            // targetGain
-    32000,                                            // Sampling Rate
-    206.0,                                            // fadeTime
+    1,                                                // Samples per channel
+    4,                                                // Number of Channels
+    0.2,                                              // currentGain
+    0.8,                                              // targetGain
+    48000,                                            // Sampling Rate
+    0.1,                                              // fadeTime
     0,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    AUDIOLIB_CALC_STRIDE (1 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (1 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     7,                                                // test ID
-    3,                                                // numExecReps
+    6,                                                // numExecReps
     },
 #endif
 
@@ -311,20 +309,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase8,                                 // staticIn
     staticRefOutCase8,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    2,                                                // Number of Channels
-    3.002,                                            // currentGain
-    6.21,                                             // targetGain
-    32000,                                            // Sampling Rate
-    207.0,                                            // fadeTime
+    1024,                                             // Samples per channel
+    1,                                                // Number of Channels
+    1.0,                                              // currentGain
+    0.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    2.0,                                              // fadeTime
     0,                                                // isInterleaved
-    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
+    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     8,                                                // test ID
-    3,                                                // numExecReps
+    4,                                                // numExecReps
     },
 #endif
 
@@ -334,47 +332,45 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase9,                                 // staticIn
     staticRefOutCase9,                                // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    3,                                                // Number of Channels
-    10.11,                                            // currentGain
-    12.12,                                            // targetGain
-    32000,                                            // Sampling Rate
-    208.0,                                            // fadeTime
+    15,                                               // Samples per channel
+    2,                                                // Number of Channels
+    0.0,                                              // currentGain
+    1.0,                                              // targetGain
+    16000,                                            // Sampling Rate
+    5.0,                                              // fadeTime
     0,                                                // isInterleaved
-    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (15 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (15 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     9,                                                // test ID
-    3,                                                // numExecReps
+    6,                                                // numExecReps
     },
 #endif
 
-#if !defined(__C7100__)
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 10))
    {
     STATIC,                                           // Test Pattern
     staticRefInCase10,                                // staticIn
     staticRefOutCase10,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    4,                                                // Number of Channels
-    9.7,                                              // currentGain
-    10.9,                                             // targetGain
-    16000,                                            // Sampling Rate
-    209.0,                                            // fadeTime
+    100,                                              // Samples per channel
+    5,                                                // Number of Channels
+    3.0,                                              // currentGain
+    2.0,                                              // targetGain
+    44100,                                            // Sampling Rate
+    1.0,                                              // fadeTime
     0,                                                // isInterleaved
-    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (120 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
+    AUDIOLIB_CALC_STRIDE (120 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     10,                                               // test ID
-    10,                                               // numExecReps
+    8,                                                // numExecReps
     },
 #endif
-#endif // if !defined(__C7100__)
 
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 11))
    {
@@ -382,20 +378,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase11,                                // staticIn
     staticRefOutCase11,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    8,                                                // Number of Channels
-    3.23,                                             // currentGain
-    0.112,                                            // targetGain
+    513,                                              // Samples per channel
+    9,                                                // Number of Channels
+    0.25,                                             // currentGain
+    4.0,                                              // targetGain
     48000,                                            // Sampling Rate
-    210.0,                                            // fadeTime
+    20.0,                                             // fadeTime
     0,                                                // isInterleaved
-    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (513 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
+    AUDIOLIB_CALC_STRIDE (513 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     11,                                               // test ID
-    5,                                                // numExecReps
+    3,                                                // numExecReps
     },
 #endif
 
@@ -405,20 +401,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase12,                                // staticIn
     staticRefOutCase12,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    8,                                                // Number of Channels
-    6.09,                                             // currentGain
-    4.66,                                             // targetGain
-    32000,                                            // Sampling Rate
-    211.0,                                            // fadeTime
-    1,                                                // isInterleaved
-    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
-    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
+    64,                                               // Samples per channel
+    16,                                               // Number of Channels
+    6.0,                                              // currentGain
+    5.0,                                              // targetGain
+    96000,                                            // Sampling Rate
+    0.5,                                              // fadeTime
+    0,                                                // isInterleaved
+    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (64 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (64 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     12,                                               // test ID
-    4,                                                // numExecReps
+    12,                                               // numExecReps
     },
 #endif
 
@@ -428,16 +424,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase13,                                // staticIn
     staticRefOutCase13,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    16,                                               // Number of Channels
-    3.23,                                             // currentGain
-    1.99,                                             // targetGain
-    44100,                                            // Sampling Rate
-    212.0,                                            // fadeTime
-    1,                                                // isInterleaved
-    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
-    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
+    40,                                               // Samples per channel
+    33,                                               // Number of Channels
+    1.0,                                              // currentGain
+    1.5,                                              // targetGain
+    8000,                                             // Sampling Rate
+    10.0,                                             // fadeTime
+    0,                                                // isInterleaved
+    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (40 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (40 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     13,                                               // test ID
@@ -451,20 +447,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase14,                                // staticIn
     staticRefOutCase14,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    8,                                                // Number of Channels
-    6.09,                                             // currentGain
-    4.66,                                             // targetGain
-    32000,                                            // Sampling Rate
-    213.0,                                            // fadeTime
+    1024,                                             // Samples per channel
+    1,                                                // Number of Channels
+    0.5,                                              // currentGain
+    2.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    10.0,                                             // fadeTime
     1,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
-    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
+    AUDIOLIB_CALC_STRIDE (1 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (1 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     14,                                               // test ID
-    4,                                                // numExecReps
+    3,                                                // numExecReps
     },
 #endif
 
@@ -474,72 +470,68 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase15,                                // staticIn
     staticRefOutCase15,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    16,                                               // Number of Channels
-    3.23,                                             // currentGain
-    1.99,                                             // targetGain
-    44100,                                            // Sampling Rate
-    214.0,                                            // fadeTime
+    3,                                                // Samples per channel
+    2,                                                // Number of Channels
+    2.0,                                              // currentGain
+    1.0,                                              // targetGain
+    16000,                                            // Sampling Rate
+    1.0,                                              // fadeTime
     1,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
-    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
+    AUDIOLIB_CALC_STRIDE (2 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (2 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     15,                                               // test ID
-    3,                                                // numExecReps
+    7,                                                // numExecReps
     },
 #endif
 
-#if !defined(__C7100__)
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 16))
    {
     STATIC,                                           // Test Pattern
     staticRefInCase16,                                // staticIn
     staticRefOutCase16,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    24,                                               // Number of Channels
-    1.22,                                             // currentGain
-    0.77,                                             // targetGain
+    255,                                              // Samples per channel
+    8,                                                // Number of Channels
+    0.01,                                             // currentGain
+    1.0,                                              // targetGain
     48000,                                            // Sampling Rate
-    215.0,                                            // fadeTime
+    30.0,                                             // fadeTime
     1,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (24 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
-    AUDIOLIB_CALC_STRIDE (24 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
+    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     16,                                               // test ID
-    5,                                                // numExecReps
+    4,                                                // numExecReps
     },
 #endif
-#endif // if !defined(__C7100__)
 
-#if !defined(__C7100__)
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 17))
    {
     STATIC,                                           // Test Pattern
     staticRefInCase17,                                // staticIn
     staticRefOutCase17,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    32,                                               // Number of Channels
-    8.12,                                             // currentGain
-    7.01,                                             // targetGain
-    96000,                                            // Sampling Rate
-    216.0,                                            // fadeTime
+    513,                                              // Samples per channel
+    9,                                                // Number of Channels
+    5.0,                                              // currentGain
+    4.9,                                              // targetGain
+    48000,                                            // Sampling Rate
+    5.0,                                              // fadeTime
     1,                                                // isInterleaved
     0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (32 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
-    AUDIOLIB_CALC_STRIDE (32 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
+    AUDIOLIB_CALC_STRIDE (9 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (9 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     17,                                               // test ID
-    6,                                                // numExecReps
+    3,                                                // numExecReps
     },
 #endif
-#endif // if !defined(__C7100__)
 
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 18))
    {
@@ -547,20 +539,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase18,                                // staticIn
     staticRefOutCase18,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    8,                                                // Number of Channels
-    3.002,                                            // currentGain
-    6.21,                                             // targetGain
+    5,                                                // Samples per channel
+    15,                                               // Number of Channels
+    1.0,                                              // currentGain
+    2.0,                                              // targetGain
     32000,                                            // Sampling Rate
-    217.0,                                            // fadeTime
-    0,                                                // isInterleaved
-    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    0.5,                                              // fadeTime
+    1,                                                // isInterleaved
+    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (15 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (15 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     18,                                               // test ID
-    3,                                                // numExecReps
+    5,                                                // numExecReps
     },
 #endif
 
@@ -570,16 +562,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase19,                                // staticIn
     staticRefOutCase19,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    1,                                                // Number of Channels
-    10.11,                                            // currentGain
-    12.12,                                            // targetGain
-    32000,                                            // Sampling Rate
-    218.0,                                            // fadeTime
-    0,                                                // isInterleaved
-    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    129,                                              // Samples per channel
+    33,                                               // Number of Channels
+    8.0,                                              // currentGain
+    1.0,                                              // targetGain
+    96000,                                            // Sampling Rate
+    1.0,                                              // fadeTime
+    1,                                                // isInterleaved
+    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (33 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (33 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     19,                                               // test ID
@@ -594,19 +586,19 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefOutCase20,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
     1024,                                             // Samples per channel
-    2,                                                // Number of Channels
-    3.002,                                            // currentGain
-    6.21,                                             // targetGain
-    32000,                                            // Sampling Rate
-    219.0,                                            // fadeTime
-    0,                                                // isInterleaved
+    1,                                                // Number of Channels
+    0.0,                                              // currentGain
+    1.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    5.0,                                              // fadeTime
+    1,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    AUDIOLIB_CALC_STRIDE (1 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (1 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     20,                                               // test ID
-    3,                                                // numExecReps
+    5,                                                // numExecReps
     },
 #endif
 
@@ -616,47 +608,45 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase21,                                // staticIn
     staticRefOutCase21,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    3,                                                // Number of Channels
-    10.11,                                            // currentGain
-    12.12,                                            // targetGain
-    32000,                                            // Sampling Rate
-    220.0,                                            // fadeTime
-    0,                                                // isInterleaved
+    4,                                                // Samples per channel
+    7,                                                // Number of Channels
+    1.0,                                              // currentGain
+    0.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    0.2,                                              // fadeTime
+    1,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    AUDIOLIB_CALC_STRIDE (7 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (7 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     21,                                               // test ID
-    3,                                                // numExecReps
+    6,                                                // numExecReps
     },
 #endif
 
-#if !defined(__C7100__)
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 22))
    {
     STATIC,                                           // Test Pattern
     staticRefInCase22,                                // staticIn
     staticRefOutCase22,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    4,                                                // Number of Channels
-    9.7,                                              // currentGain
-    10.9,                                             // targetGain
-    16000,                                            // Sampling Rate
-    221.0,                                            // fadeTime
-    0,                                                // isInterleaved
+    63,                                               // Samples per channel
+    16,                                               // Number of Channels
+    2.0,                                              // currentGain
+    3.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    1.0,                                              // fadeTime
+    1,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
-    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
+    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     22,                                               // test ID
-    10,                                               // numExecReps
+    12,                                               // numExecReps
     },
 #endif
-#endif // if !defined(__C7100__)
 
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 23))
    {
@@ -664,16 +654,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase23,                                // staticIn
     staticRefOutCase23,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    8,                                                // Number of Channels
-    3.002,                                            // currentGain
-    6.21,                                             // targetGain
-    32000,                                            // Sampling Rate
-    222.0,                                            // fadeTime
-    0,                                                // isInterleaved
+    2,                                                // Samples per channel
+    17,                                               // Number of Channels
+    4.0,                                              // currentGain
+    1.0,                                              // targetGain
+    44100,                                            // Sampling Rate
+    3.0,                                              // fadeTime
+    1,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    AUDIOLIB_CALC_STRIDE (17 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (17 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     23,                                               // test ID
@@ -687,16 +677,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase24,                                // staticIn
     staticRefOutCase24,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    1,                                                // Number of Channels
-    10.11,                                            // currentGain
-    12.12,                                            // targetGain
-    32000,                                            // Sampling Rate
-    223.0,                                            // fadeTime
-    0,                                                // isInterleaved
+    200,                                              // Samples per channel
+    24,                                               // Number of Channels
+    0.5,                                              // currentGain
+    0.7,                                              // targetGain
+    48000,                                            // Sampling Rate
+    0.3,                                              // fadeTime
+    1,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    AUDIOLIB_CALC_STRIDE (24 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (24 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     24,                                               // test ID
@@ -710,16 +700,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase25,                                // staticIn
     staticRefOutCase25,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    2,                                                // Number of Channels
-    3.002,                                            // currentGain
-    6.21,                                             // targetGain
-    32000,                                            // Sampling Rate
-    224.0,                                            // fadeTime
+    103,                                              // Samples per channel
+    3,                                                // Number of Channels
+    2.0,                                              // currentGain
+    0.5,                                              // targetGain
+    48000,                                            // Sampling Rate
+    0.0,                                              // fadeTime
     0,                                                // isInterleaved
-    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (103 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
+    AUDIOLIB_CALC_STRIDE (103 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     25,                                               // test ID
@@ -733,16 +723,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase26,                                // staticIn
     staticRefOutCase26,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    3,                                                // Number of Channels
-    10.11,                                            // currentGain
-    12.12,                                            // targetGain
-    32000,                                            // Sampling Rate
-    225.0,                                            // fadeTime
-    0,                                                // isInterleaved
+    77,                                               // Samples per channel
+    12,                                               // Number of Channels
+    1.0,                                              // currentGain
+    2.5,                                              // targetGain
+    48000,                                            // Sampling Rate
+    0.0,                                              // fadeTime
+    1,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    AUDIOLIB_CALC_STRIDE (12 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
+    AUDIOLIB_CALC_STRIDE (12 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     26,                                               // test ID
@@ -750,30 +740,28 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     },
 #endif
 
-#if !defined(__C7100__)
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 27))
    {
     STATIC,                                           // Test Pattern
     staticRefInCase27,                                // staticIn
     staticRefOutCase27,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    4,                                                // Number of Channels
-    9.7,                                              // currentGain
-    10.9,                                             // targetGain
-    16000,                                            // Sampling Rate
-    226.0,                                            // fadeTime
+    256,                                              // Samples per channel
+    6,                                                // Number of Channels
+    1.5,                                              // currentGain
+    1.5,                                              // targetGain
+    48000,                                            // Sampling Rate
+    10.0,                                             // fadeTime
     0,                                                // isInterleaved
-    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (256 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
+    AUDIOLIB_CALC_STRIDE (256 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     27,                                               // test ID
-    10,                                               // numExecReps
+    3,                                                // numExecReps
     },
 #endif
-#endif // if !defined(__C7100__)
 
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 28))
    {
@@ -781,20 +769,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase28,                                // staticIn
     staticRefOutCase28,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    8,                                                // Number of Channels
-    3.23,                                             // currentGain
-    0.112,                                            // targetGain
+    128,                                              // Samples per channel
+    5,                                                // Number of Channels
+    0.8,                                              // currentGain
+    0.8,                                              // targetGain
     48000,                                            // Sampling Rate
-    227.0,                                            // fadeTime
-    0,                                                // isInterleaved
+    5.0,                                              // fadeTime
+    1,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
-    AUDIOLIB_CALC_STRIDE (512 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
+    AUDIOLIB_CALC_STRIDE (5 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (5 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     28,                                               // test ID
-    5,                                                // numExecReps
+    3,                                                // numExecReps
     },
 #endif
 
@@ -804,20 +792,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase29,                                // staticIn
     staticRefOutCase29,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    8,                                                // Number of Channels
-    6.09,                                             // currentGain
-    4.66,                                             // targetGain
-    32000,                                            // Sampling Rate
-    228.0,                                            // fadeTime
-    1,                                                // isInterleaved
-    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
-    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
+    200,                                              // Samples per channel
+    2,                                                // Number of Channels
+    0.5,                                              // currentGain
+    2.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    0.01,                                             // fadeTime
+    0,                                                // isInterleaved
+    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (200 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideInElements
+    AUDIOLIB_CALC_STRIDE (200 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),       // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     29,                                               // test ID
-    4,                                                // numExecReps
+    3,                                                // numExecReps
     },
 #endif
 
@@ -827,16 +815,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase30,                                // staticIn
     staticRefOutCase30,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    1024,                                             // Samples per channel
-    16,                                               // Number of Channels
-    3.23,                                             // currentGain
-    1.99,                                             // targetGain
-    44100,                                            // Sampling Rate
-    229.0,                                            // fadeTime
+    1,                                                // Samples per channel
+    3,                                                // Number of Channels
+    3.0,                                              // currentGain
+    1.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    0.01,                                             // fadeTime
     1,                                                // isInterleaved
-    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
-    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
+    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (3 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (3 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     30,                                               // test ID
@@ -850,20 +838,20 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase31,                                // staticIn
     staticRefOutCase31,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
+    1024,                                             // Samples per channel
     8,                                                // Number of Channels
-    6.09,                                             // currentGain
-    4.66,                                             // targetGain
-    32000,                                            // Sampling Rate
-    230.0,                                            // fadeTime
-    1,                                                // isInterleaved
-    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
-    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
+    0.5,                                              // currentGain
+    2.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    200.0,                                            // fadeTime
+    0,                                                // isInterleaved
+    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
+    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     31,                                               // test ID
-    4,                                                // numExecReps
+    3,                                                // numExecReps
     },
 #endif
 
@@ -873,16 +861,16 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     staticRefInCase32,                                // staticIn
     staticRefOutCase32,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    16,                                               // Number of Channels
-    3.23,                                             // currentGain
-    1.99,                                             // targetGain
-    44100,                                            // Sampling Rate
-    231.0,                                            // fadeTime
-    1,                                                // isInterleaved
+    1024,                                             // Samples per channel
+    8,                                                // Number of Channels
+    2.0,                                              // currentGain
+    0.5,                                              // targetGain
+    48000,                                            // Sampling Rate
+    50.0,                                             // fadeTime
+    0,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
-    AUDIOLIB_CALC_STRIDE (16 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
+    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideInElements
+    AUDIOLIB_CALC_STRIDE (1024 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),      // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     32,                                               // test ID
@@ -890,55 +878,51 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
     },
 #endif
 
-#if !defined(__C7100__)
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 33))
    {
     STATIC,                                           // Test Pattern
     staticRefInCase33,                                // staticIn
     staticRefOutCase33,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    24,                                               // Number of Channels
-    1.22,                                             // currentGain
-    0.77,                                             // targetGain
+    1024,                                             // Samples per channel
+    8,                                                // Number of Channels
+    2.0,                                              // currentGain
+    0.5,                                              // targetGain
     48000,                                            // Sampling Rate
-    232.0,                                            // fadeTime
+    200.0,                                            // fadeTime
     1,                                                // isInterleaved
-    1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (24 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
-    AUDIOLIB_CALC_STRIDE (24 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
+    0,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
+    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     33,                                               // test ID
-    5,                                                // numExecReps
+    3,                                                // numExecReps
     },
 #endif
-#endif // if !defined(__C7100__)
 
-#if !defined(__C7100__)
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 34))
    {
     STATIC,                                           // Test Pattern
     staticRefInCase34,                                // staticIn
     staticRefOutCase34,                               // staticOut
     AUDIOLIB_FLOAT32,                                 // Sample Data Type
-    512,                                              // Samples per channel
-    32,                                               // Number of Channels
-    8.12,                                             // currentGain
-    7.01,                                             // targetGain
-    96000,                                            // Sampling Rate
-    233.0,                                            // fadeTime
+    1024,                                             // Samples per channel
+    8,                                                // Number of Channels
+    0.5,                                              // currentGain
+    2.0,                                              // targetGain
+    48000,                                            // Sampling Rate
+    50.0,                                             // fadeTime
     1,                                                // isInterleaved
     1,                                                // fadeType (0=SYMMETRIC, 1=SMOOTH)
-    AUDIOLIB_CALC_STRIDE (32 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideInElements
-    AUDIOLIB_CALC_STRIDE (32 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES),        // strideOutElements
+    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+    AUDIOLIB_CALC_STRIDE (8 * sizeof (AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
     AUDIOLIB_TEST_OUTPUT_MSMC,                        // Output data location
     1,                                                // number of reps.
     34,                                               // test ID
-    6,                                                // numExecReps
+    3,                                                // numExecReps
     },
 #endif
-#endif // if !defined(__C7100__)
 
 };
 
@@ -946,7 +930,7 @@ static AUDIOLIB_gainSmoothing_testParams_t testParams[] = {
  *  Sends the test parameter structure and number of tests
  */
 void
-AUDIOLIB_gainSmoothing_getTestParams (AUDIOLIB_gainSmoothing_testParams_t **params, int32_t *numTests)
+AUDIOLIB_gainSmoothing_getTestParams (AUDIOLIB_gainSmoothing_testParams_t ** params, int32_t * numTests)
 {
    *params = testParams;
    *numTests = sizeof (testParams) / sizeof (AUDIOLIB_gainSmoothing_testParams_t);

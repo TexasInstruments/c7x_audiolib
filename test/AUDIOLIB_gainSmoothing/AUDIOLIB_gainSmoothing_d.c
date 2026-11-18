@@ -32,6 +32,27 @@ __attribute__((section(".ddrData"), aligned(64))) int8_t   ddrBuffer[2048 * 1024
 
 int16_t volatile volatileSum = 0; // use volatile to keep compiler from removing this operation
 
+/* Seed the running gain with startGain (fadeTime 0), then start the test fade. */
+static AUDIOLIB_STATUS AUDIOLIB_gainSmoothing_setStartAndTarget(AUDIOLIB_kernelHandle           handle,
+                                                                float                           startGain,
+                                                                AUDIOLIB_gainSmoothing_SetArgs *pKerSetArgs)
+{
+   AUDIOLIB_gainSmoothing_SetArgs startArgs = *pKerSetArgs;
+   AUDIOLIB_STATUS                status;
+
+   startArgs.targetGain = startGain;
+   startArgs.fadeTime   = 0.0f;
+
+   status = AUDIOLIB_gainSmoothing_set(handle, &startArgs);
+   if (status == AUDIOLIB_SUCCESS) {
+      status = AUDIOLIB_gainSmoothing_set(handle, pKerSetArgs);
+   }
+   else {
+      /* Nothing to do here */
+   }
+   return status;
+}
+
 int AUDIOLIB_gainSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 {
    AUDIOLIB_DEBUGPRINTFN(0, "%s\n", "Entering function");
@@ -75,7 +96,6 @@ int AUDIOLIB_gainSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
       testNum                   = prm[tpi].testID;
       currPrm                   = prm[tpi];
       kerSetArgs.targetGain     = (float) currPrm.targetGain;
-      kerSetArgs.currentGain    = (float) currPrm.currentGain;
       kerSetArgs.fadeTime       = (float) currPrm.fadeTime;
       kerSetArgs.fadeType       = currPrm.fadeType;
       kerInitArgs.samplingRate  = (float) currPrm.samplingRate;
@@ -185,7 +205,7 @@ int AUDIOLIB_gainSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
                AUDIOLIB_asm(" MARK 0");
                kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_OPTIMIZED;
                status_init           = AUDIOLIB_gainSmoothing_init(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
-               AUDIOLIB_gainSmoothing_set(handle, &kerSetArgs);
+               AUDIOLIB_gainSmoothing_setStartAndTarget(handle, (float) currPrm.currentGain, &kerSetArgs);
                AUDIOLIB_asm(" MARK 1");
                TI_profile_stop();
             }
@@ -245,7 +265,7 @@ int AUDIOLIB_gainSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 
             // initialize the kernel to use the natural C variant
             AUDIOLIB_gainSmoothing_init(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
-            AUDIOLIB_gainSmoothing_set(handle, &kerSetArgs);
+            AUDIOLIB_gainSmoothing_setStartAndTarget(handle, (float) currPrm.currentGain, &kerSetArgs);
 #if AUDIOLIB_DEBUGPRINT
             printf("AUDIOLIB_DEBUGPRINT  AUDIOLIB_gainSmoothing_d CP 5\n");
 #endif
@@ -354,7 +374,7 @@ int AUDIOLIB_gainSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
             sprintf(desc,
                     "%s generated input | inSamples = %d, inChannels = %d, currentGain = %0.3f, TargetGain = %0.3f, "
                     "fadeTime = %0.3f ms, dataType = %d",
-                    testPatternString, currPrm.numSamples, currPrm.numChannels, kerSetArgs.currentGain,
+                    testPatternString, currPrm.numSamples, currPrm.numChannels, currPrm.currentGain,
                     kerSetArgs.targetGain, kerSetArgs.fadeTime, currPrm.sampleDataType);
 
             AUDIOLIB_gainSmoothing_perfEst(handle, &archCycles, &estCycles);
@@ -543,39 +563,41 @@ int coverage_test_main()
 
       case 1006:
          /* set(): NULL handle (nat), NULL set args (opt). */
-         setArgs.currentGain = 1.0f;
-         setArgs.targetGain  = 2.0f;
-         setArgs.fadeTime    = 10.0f;
-         setArgs.fadeType    = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC;
-         status_nat          = AUDIOLIB_gainSmoothing_set(NULL, &setArgs);
-         status_opt          = AUDIOLIB_gainSmoothing_set(handle, NULL);
-         currentTestFail     = ((status_nat != AUDIOLIB_ERR_NULL_POINTER) || (status_opt != AUDIOLIB_ERR_NULL_POINTER));
+         setArgs.targetGain = 2.0f;
+         setArgs.fadeTime   = 10.0f;
+         setArgs.fadeType   = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC;
+         status_nat         = AUDIOLIB_gainSmoothing_set(NULL, &setArgs);
+         status_opt         = AUDIOLIB_gainSmoothing_set(handle, NULL);
+         currentTestFail    = ((status_nat != AUDIOLIB_ERR_NULL_POINTER) || (status_opt != AUDIOLIB_ERR_NULL_POINTER));
          break;
 
       case 1007:
          /* set(): fadeType out of range (nat), negative fadeTime (opt). */
-         setArgs.currentGain = 1.0f;
-         setArgs.targetGain  = 2.0f;
-         setArgs.fadeTime    = 10.0f;
-         setArgs.fadeType    = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_MAX + 1;
-         status_nat          = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
-         setArgs.fadeType    = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC;
-         setArgs.fadeTime    = -1.0f;
-         status_opt          = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
+         setArgs.targetGain = 2.0f;
+         setArgs.fadeTime   = 10.0f;
+         setArgs.fadeType   = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_MAX + 1;
+         status_nat         = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
+         setArgs.fadeType   = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC;
+         setArgs.fadeTime   = -1.0f;
+         status_opt         = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
          currentTestFail = ((status_nat != AUDIOLIB_ERR_INVALID_VALUE) || (status_opt != AUDIOLIB_ERR_INVALID_VALUE));
          break;
 
       case 1008:
-         /* set(): a zero gain is rejected by SYMMETRIC (nat, pow() would give inf/NaN) but
-            accepted by SMOOTH (opt). */
-         setArgs.currentGain = 0.0f;
-         setArgs.targetGain  = 2.0f;
-         setArgs.fadeTime    = 10.0f;
-         setArgs.fadeType    = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC;
-         status_nat          = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
-         setArgs.fadeType    = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SMOOTH;
-         status_opt          = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
-         currentTestFail     = ((status_nat != AUDIOLIB_ERR_INVALID_VALUE) || (status_opt != AUDIOLIB_SUCCESS));
+         /* set(): a ramp from a zero running gain is rejected by SYMMETRIC (nat, pow() would give
+            inf/NaN) but accepted by SMOOTH (opt). SMOOTH with fadeTime 0 seeds the gain at 0. */
+         setArgs.targetGain = 0.0f;
+         setArgs.fadeTime   = 0.0f;
+         setArgs.fadeType   = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SMOOTH;
+         status_init        = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
+         setArgs.targetGain = 2.0f;
+         setArgs.fadeTime   = 10.0f;
+         setArgs.fadeType   = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC;
+         status_nat         = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
+         setArgs.fadeType   = AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SMOOTH;
+         status_opt         = AUDIOLIB_gainSmoothing_set(handle, &setArgs);
+         currentTestFail    = ((status_init != AUDIOLIB_SUCCESS) || (status_nat != AUDIOLIB_ERR_INVALID_VALUE) ||
+                            (status_opt != AUDIOLIB_SUCCESS));
          break;
 
       case 1009:

@@ -58,11 +58,10 @@ int main(void)
    AUDIOLIB_gainSmoothing_InitArgs kerInitArgs;
    AUDIOLIB_gainSmoothing_SetArgs  kerSetArgs;
 
-   // Setup runtime-settable parameters
-   kerSetArgs.currentGain = 1.0f;
-   kerSetArgs.targetGain  = 3.0f;
-   kerSetArgs.fadeTime    = 1.0f; // Fade time of 1.0 ms
-   kerSetArgs.fadeType    = static_cast<uint8_t>(AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC);
+   // Setup runtime-settable parameters: fade from the unity gain set by init to 3.0
+   kerSetArgs.targetGain = 3.0f;
+   kerSetArgs.fadeTime   = 1.0f; // Fade time of 1.0 ms
+   kerSetArgs.fadeType   = static_cast<uint8_t>(AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC);
 
    // Setup initialization parameters
    kerInitArgs.funcStyle     = AUDIOLIB_FUNCTION_NATC; // Using Natural C for simplicity

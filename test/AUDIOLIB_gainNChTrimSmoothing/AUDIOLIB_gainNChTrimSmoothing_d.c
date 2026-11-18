@@ -32,6 +32,28 @@ __attribute__((section(".ddrData"), aligned(64))) int8_t   ddrBuffer[2048 * 1024
 
 int16_t volatile volatileSum = 0; // use volatile to keep compiler from removing this operation
 
+/* Seed the running gains with pStartGain (fadeTime 0), then apply pKerSetArgs. */
+static AUDIOLIB_STATUS AUDIOLIB_gainNChTrimSmoothing_setFrom(AUDIOLIB_kernelHandle                  handle,
+                                                             float                                 *pStartGain,
+                                                             AUDIOLIB_gainNChTrimSmoothing_SetArgs *pKerSetArgs)
+{
+   AUDIOLIB_gainNChTrimSmoothing_SetArgs startArgs = *pKerSetArgs;
+   AUDIOLIB_STATUS                       status;
+
+   startArgs.trimGain   = pStartGain;
+   startArgs.masterGain = 1.0f;
+   startArgs.fadeTime   = 0.0f;
+
+   status = AUDIOLIB_gainNChTrimSmoothing_set(handle, &startArgs);
+   if (status == AUDIOLIB_SUCCESS) {
+      status = AUDIOLIB_gainNChTrimSmoothing_set(handle, pKerSetArgs);
+   }
+   else {
+      /* Nothing to do here */
+   }
+   return status;
+}
+
 int AUDIOLIB_gainNChTrimSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 {
    AUDIOLIB_DEBUGPRINTFN(0, "%s\n", "Entering function");
@@ -125,14 +147,13 @@ int AUDIOLIB_gainNChTrimSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 
          // Calculate the size of the input and output buffers in bytes
 
-         inpLeftSizeBytes = bufParamsIn.dim_y * bufParamsIn.stride_y;
-         outLeftSizeBytes = bufParamsOut.dim_y * bufParamsOut.stride_y;
-         gainSizeBytes = bufParamsGains.dim_x * AUDIOLIB_sizeof(bufParamsGains.data_type);
-         void *pIn = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, inpLeftSizeBytes * numExecReps);
-         void *initialGain = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, gainSizeBytes);
-         void *trimGain = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, gainSizeBytes);
-         kerSetArgs.initialGain = (float *) initialGain;
-         kerSetArgs.trimGain    = (float *) trimGain;
+         inpLeftSizeBytes    = bufParamsIn.dim_y * bufParamsIn.stride_y;
+         outLeftSizeBytes    = bufParamsOut.dim_y * bufParamsOut.stride_y;
+         gainSizeBytes       = bufParamsGains.dim_x * AUDIOLIB_sizeof(bufParamsGains.data_type);
+         void *pIn           = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, inpLeftSizeBytes * numExecReps);
+         void *initialGain   = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, gainSizeBytes);
+         void *trimGain      = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, gainSizeBytes);
+         kerSetArgs.trimGain = (float *) trimGain;
 
          void *pOut, *pOutCn;
          if (currPrm.outputDataLocation == AUDIOLIB_TEST_OUTPUT_HEAP) {
@@ -197,7 +218,7 @@ int AUDIOLIB_gainNChTrimSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
                kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_OPTIMIZED;
                status_init = AUDIOLIB_gainNChTrimSmoothing_init(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
                if (status_init == AUDIOLIB_SUCCESS) {
-                  status_init = AUDIOLIB_gainNChTrimSmoothing_set(handle, &kerSetArgs);
+                  status_init = AUDIOLIB_gainNChTrimSmoothing_setFrom(handle, (float *) initialGain, &kerSetArgs);
                }
                AUDIOLIB_asm(" MARK 1");
                TI_profile_stop();
@@ -259,11 +280,10 @@ int AUDIOLIB_gainNChTrimSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
             AUDIOLIB_DEBUGPRINTFN(0, "AUDIOLIB_DEBUGPRINT  AUDIOLIB_gainNChTrimSmoothing_d CP 4 status_opt %d\n",
                                   status_opt);
 
-            // initialize the kernel to use the natural C variant; set() reseeds every channel
-            // from initialGain, so the natural C run starts from the same state
+            // initialize the kernel to use the natural C variant and seed it from the same start gains
             status_nat = AUDIOLIB_gainNChTrimSmoothing_init(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs);
             if (status_nat == AUDIOLIB_SUCCESS) {
-               status_nat = AUDIOLIB_gainNChTrimSmoothing_set(handle, &kerSetArgs);
+               status_nat = AUDIOLIB_gainNChTrimSmoothing_setFrom(handle, (float *) initialGain, &kerSetArgs);
             }
 #if AUDIOLIB_DEBUGPRINT
             printf("AUDIOLIB_DEBUGPRINT  AUDIOLIB_gainNChTrimSmoothing_d CP 5\n");
@@ -379,7 +399,7 @@ int AUDIOLIB_gainNChTrimSmoothing_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
             kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_OPTIMIZED;
             if (AUDIOLIB_gainNChTrimSmoothing_init(handle, &bufParamsIn, &bufParamsOut, &kerInitArgs) ==
                 AUDIOLIB_SUCCESS) {
-               AUDIOLIB_gainNChTrimSmoothing_set(handle, &kerSetArgs);
+               AUDIOLIB_gainNChTrimSmoothing_setFrom(handle, (float *) initialGain, &kerSetArgs);
             }
             AUDIOLIB_gainNChTrimSmoothing_perfEst(handle, &archCycles, &estCycles);
 
@@ -530,11 +550,10 @@ int coverage_test_main()
    }
 
    AUDIOLIB_gainNChTrimSmoothing_SetArgs setArgs;
-   setArgs.initialGain = initialGain;
-   setArgs.trimGain    = trimGain;
-   setArgs.masterGain  = 1.0f;
-   setArgs.fadeTime    = 10.0f;
-   setArgs.fadeType    = AUDIOLIB_GAINNCHTRIMSMOOTHING_FADE_TYPE_SYMMETRIC;
+   setArgs.trimGain   = trimGain;
+   setArgs.masterGain = 1.0f;
+   setArgs.fadeTime   = 10.0f;
+   setArgs.fadeType   = AUDIOLIB_GAINNCHTRIMSMOOTHING_FADE_TYPE_SYMMETRIC;
 
    /* The optimized kernels stream these buffers, so they must be vector-aligned. */
    pIn0 = (void *) TI_memalign(AUDIOLIB_L2DATA_ALIGNMENT, In0Size);
@@ -607,15 +626,13 @@ int coverage_test_main()
          break;
 
       case 1005: {
-         /* set(): NULL handle, NULL args, NULL trimGain. A NULL initialGain is valid. */
-         AUDIOLIB_gainNChTrimSmoothing_SetArgs badArgs  = setArgs;
-         badArgs.trimGain                               = NULL;
-         AUDIOLIB_gainNChTrimSmoothing_SetArgs keepArgs = setArgs;
-         keepArgs.initialGain                           = NULL;
+         /* set(): NULL handle, NULL args, NULL trimGain. */
+         AUDIOLIB_gainNChTrimSmoothing_SetArgs badArgs = setArgs;
+         badArgs.trimGain                              = NULL;
          currentTestFail = ((AUDIOLIB_gainNChTrimSmoothing_set(NULL, &setArgs) != AUDIOLIB_ERR_NULL_POINTER) ||
                             (AUDIOLIB_gainNChTrimSmoothing_set(handle, NULL) != AUDIOLIB_ERR_NULL_POINTER) ||
                             (AUDIOLIB_gainNChTrimSmoothing_set(handle, &badArgs) != AUDIOLIB_ERR_NULL_POINTER) ||
-                            (AUDIOLIB_gainNChTrimSmoothing_set(handle, &keepArgs) != AUDIOLIB_SUCCESS));
+                            (AUDIOLIB_gainNChTrimSmoothing_set(handle, &setArgs) != AUDIOLIB_SUCCESS));
          break;
       }
 
@@ -631,12 +648,7 @@ int coverage_test_main()
          currentTestFail =
              currentTestFail || (AUDIOLIB_gainNChTrimSmoothing_set(handle, &badArgs) != AUDIOLIB_ERR_INVALID_VALUE);
 
-         badArgs        = setArgs;
-         initialGain[3] = -1.0f;
-         currentTestFail =
-             currentTestFail || (AUDIOLIB_gainNChTrimSmoothing_set(handle, &badArgs) != AUDIOLIB_ERR_INVALID_VALUE);
-         initialGain[3] = 1.0f;
-
+         badArgs            = setArgs;
          badArgs.masterGain = -1.0f;
          currentTestFail =
              currentTestFail || (AUDIOLIB_gainNChTrimSmoothing_set(handle, &badArgs) != AUDIOLIB_ERR_INVALID_VALUE);
@@ -686,7 +698,7 @@ int coverage_test_main()
                int32_t last = inChannels - 1;
                status_nat   = coverageInit(handle, styles[st], il, 1000.0f);
                if (status_nat == AUDIOLIB_SUCCESS) {
-                  status_nat = AUDIOLIB_gainNChTrimSmoothing_set(handle, &fadeArgs);
+                  status_nat = AUDIOLIB_gainNChTrimSmoothing_setFrom(handle, initialGain, &fadeArgs);
                }
                if (status_nat == AUDIOLIB_SUCCESS) {
                   status_nat = AUDIOLIB_gainNChTrimSmoothing_exec(handle, pIn0, pOut);
@@ -714,7 +726,7 @@ int coverage_test_main()
       }
 
       case 1010: {
-         /* A later set() with initialGain = NULL, as from a user interface: channel 0 gets a
+         /* A later set(), as from a user interface: channel 0 gets a
             new target and restarts its fade from its running gain, while the other channels
             keep the fade they are in and land on 0.5 at sample 20 (frame 1, sample 4). */
          AUDIOLIB_gainNChTrimSmoothing_SetArgs fadeArgs = setArgs;
@@ -726,19 +738,17 @@ int coverage_test_main()
          }
          for (st = 0; st < 2; st++) {
             for (il = 0; il < 2; il++) {
-               trimGain[0]          = 0.5f;
-               fadeArgs.initialGain = initialGain;
-               status_nat           = coverageInit(handle, styles[st], il, 1000.0f);
+               trimGain[0] = 0.5f;
+               status_nat  = coverageInit(handle, styles[st], il, 1000.0f);
                if (status_nat == AUDIOLIB_SUCCESS) {
-                  status_nat = AUDIOLIB_gainNChTrimSmoothing_set(handle, &fadeArgs);
+                  status_nat = AUDIOLIB_gainNChTrimSmoothing_setFrom(handle, initialGain, &fadeArgs);
                }
                if (status_nat == AUDIOLIB_SUCCESS) {
                   status_nat = AUDIOLIB_gainNChTrimSmoothing_exec(handle, pIn0, pOut);
                }
                float runningGain = pOutF[coverageIndex(il, 1, inSamples - 1)] * powf(0.5f, 1.0f / 20.0f);
 
-               trimGain[0]          = 2.0f;
-               fadeArgs.initialGain = NULL;
+               trimGain[0] = 2.0f;
                if (status_nat == AUDIOLIB_SUCCESS) {
                   status_nat = AUDIOLIB_gainNChTrimSmoothing_set(handle, &fadeArgs);
                }
@@ -778,7 +788,7 @@ int coverage_test_main()
                smoothArgs.fadeTime = 0.0f;
                status_nat          = coverageInit(handle, styles[st], il, 1000.0f);
                if (status_nat == AUDIOLIB_SUCCESS) {
-                  status_nat = AUDIOLIB_gainNChTrimSmoothing_set(handle, &smoothArgs);
+                  status_nat = AUDIOLIB_gainNChTrimSmoothing_setFrom(handle, initialGain, &smoothArgs);
                }
                if (status_nat == AUDIOLIB_SUCCESS) {
                   status_nat = AUDIOLIB_gainNChTrimSmoothing_exec(handle, pIn0, pOut);
@@ -790,7 +800,7 @@ int coverage_test_main()
 
                smoothArgs.fadeTime = 1.0f;
                if (status_nat == AUDIOLIB_SUCCESS) {
-                  status_nat = AUDIOLIB_gainNChTrimSmoothing_set(handle, &smoothArgs);
+                  status_nat = AUDIOLIB_gainNChTrimSmoothing_setFrom(handle, initialGain, &smoothArgs);
                }
                if (status_nat == AUDIOLIB_SUCCESS) {
                   status_nat = AUDIOLIB_gainNChTrimSmoothing_exec(handle, pIn0, pOut);
