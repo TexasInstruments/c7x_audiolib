@@ -25,7 +25,7 @@
 
   <!-- ================= Panel A: one channel, phase = 0 ================= -->
   <text x="60" y="110" font-size="14" font-weight="bold" fill="#333">
-    One channel, upSampling factor n = 3, phase = 0
+    One channel, upSampleRatio n = 3, phase = 0
   </text>
 
   <!-- input row (4 samples), positioned above their output slots 0,3,6,9 -->

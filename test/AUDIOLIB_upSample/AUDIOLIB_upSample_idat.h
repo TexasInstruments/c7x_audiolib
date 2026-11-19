@@ -17,17 +17,17 @@
  * (produced via AUDIOLIB_CALC_STRIDE) — not element counts.
  */
 typedef struct {
-   uint8_t testPattern; /* 0: constant, 1: sequential, 2: random, 3: static array, 4: file */
-   void   *staticIn;    /* static reference input  (channels x numSamples)            */
-   void   *staticOut;   /* static reference output (channels x upFactor*numSamples)    */
-   uint32_t numSamples; /* input samples per channel                                  */
+   uint8_t  testPattern; /* 0: constant, 1: sequential, 2: random, 3: static array, 4: file */
+   void    *staticIn;    /* static reference input  (channels x numSamples)            */
+   void    *staticOut;   /* static reference output (channels x upSampleRatio*numSamples)    */
+   uint32_t numSamples;  /* input samples per channel                                  */
    uint32_t numChannels;
-   uint32_t upFactor;          /* upsampling factor n (>= 1)                          */
-   uint32_t phase;             /* sample offset, 0 <= phase < upFactor                */
-   uint32_t isInterleave;      /* 0 = planar (ch x samples), 1 = interleaved (samples x ch) */
-   uint32_t strideIn;          /* input  row stride in BYTES                          */
-   uint32_t strideOut;         /* output row stride in BYTES                          */
-   uint32_t dataType;          /* AUDIOLIB_FLOAT32 / AUDIOLIB_FLOAT64                  */
+   uint32_t upSampleRatio;      /* upsampling ratio n (>= 1)                          */
+   uint32_t phase;              /* sample offset, 0 <= phase < upSampleRatio                */
+   uint32_t isInterleave;       /* 0 = planar (ch x samples), 1 = interleaved (samples x ch) */
+   uint32_t strideIn;           /* input  row stride in BYTES                          */
+   uint32_t strideOut;          /* output row stride in BYTES                          */
+   uint32_t dataType;           /* AUDIOLIB_FLOAT32 / AUDIOLIB_FLOAT64                  */
    uint32_t outputDataLocation; /* 0 -> HEAP, 1 -> MSMC                               */
    uint32_t numReps;
    uint32_t testID;

@@ -25,7 +25,7 @@ def gen_testCaseParams(idatFile, currPrm):
     dType = currPrm["dType"]
     inChannels = currPrm["inChannels"]
     inSamples = currPrm["inSamples"]
-    upFactor = currPrm["upFactor"]
+    upSampleRatio = currPrm["upSampleRatio"]
     phase = currPrm["phase"]
     isInterleave = currPrm["isInterleave"]
     strideIn = currPrm["strideInElements"]
@@ -65,7 +65,7 @@ def gen_testCaseParams(idatFile, currPrm):
     idatFile.write("%s, // Output buffer \n" % (outBuf))
     idatFile.write("%s, // inSamples \n" % (inSamples))
     idatFile.write("%s, // inChannels \n" % (inChannels))
-    idatFile.write("%s, // upFactor \n" % (upFactor))
+    idatFile.write("%s, // upSampleRatio \n" % (upSampleRatio))
     idatFile.write("%s, // phase \n" % (phase))
     idatFile.write("%s, // isInterleave \n" % (isInterleave))
     if alignStride == "FALSE":
@@ -132,12 +132,12 @@ def process_test_case(testCase):
     testCase["testId"] = int(testCase["ID"])
     testCase["inChannels"] = int(testCase["inChannels"])
     testCase["inSamples"] = int(testCase["inSamples"])
-    testCase["upFactor"] = int(testCase["upFactor"])
+    testCase["upSampleRatio"] = int(testCase["upSampleRatio"])
     testCase["phase"] = int(testCase["phase"])
     testCase["isInterleave"] = int(testCase["isInterleave"])
     testCase["strideIn"] = int(testCase["strideInElements"])
     testCase["strideOut"] = int(testCase["strideOutElements"])
-    testCase["outSamples"] = testCase["upFactor"] * testCase["inSamples"]
+    testCase["outSamples"] = testCase["upSampleRatio"] * testCase["inSamples"]
 
     return testCase
 
@@ -153,7 +153,7 @@ def gen_test_case_header_file(testCase):
     dType = testCase["dType"]
     inChannels = testCase["inChannels"]
     inSamples = testCase["inSamples"]
-    upFactor = testCase["upFactor"]
+    upSampleRatio = testCase["upSampleRatio"]
     phase = testCase["phase"]
     isInterleave = testCase["isInterleave"]
 
@@ -162,7 +162,7 @@ def gen_test_case_header_file(testCase):
         dType=dType,
         inChannels=inChannels,
         inSamples=inSamples,
-        upFactor=upFactor,
+        upSampleRatio=upSampleRatio,
         phase=phase,
         isInterleave=isInterleave,
     )
@@ -186,7 +186,7 @@ def gen_test_case_header_file(testCase):
 
     out = upSample_processor.exec(in0)
 
-    testCase["outSamples"] = upFactor * inSamples
+    testCase["outSamples"] = upSampleRatio * inSamples
     headerFileName = "staticRefCase" + str(testId) + ".h"
     file_io.write_header_file(in0, out, testCase, headerFileName)
 

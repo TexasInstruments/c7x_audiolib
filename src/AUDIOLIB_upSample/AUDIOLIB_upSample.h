@@ -16,7 +16,7 @@ extern "C" {
  * @brief Multichannel integer upSampler by zero insertion (MATLAB upSample()).
  *
  * @details
- * Increases the sample rate by inserting (upFactor - 1) zeros between samples,
+ * Increases the sample rate by inserting (upSampleRatio - 1) zeros between samples,
  * optionally offset by @c phase samples.  This is pure zero-insertion -- there
  * is NO anti-imaging / interpolation filtering (use @ref AUDIOLIB_ssrc or
  * @ref AUDIOLIB_asrc for filtered rate conversion).  Operates on
@@ -26,17 +26,17 @@ extern "C" {
  *   upSample([1 2 3 4], 3, 1)  -> [0 1 0 0 2 0 0 3 0 0 4 0]
  *
  * For each channel the input samples are placed at output sample indices
- * phase, phase+upFactor, phase+2*upFactor, ... and all other positions are 0.
- * The number of output samples per channel is upFactor * numSamples.
+ * phase, phase+upSampleRatio, phase+2*upSampleRatio, ... and all other positions are 0.
+ * The number of output samples per channel is upSampleRatio * numSamples.
  *
- * @image html AUDIOLIB_upSample_zeroInsertion.svg "Zero insertion by an integer factor (upFactor = 3)"
- * @image latex AUDIOLIB_upSample_zeroInsertion.pdf "Zero insertion by an integer factor (upFactor = 3)" width=15cm
+ * @image html AUDIOLIB_upSample_zeroInsertion.svg "Zero insertion by an integer ratio (upSampleRatio = 3)"
+ * @image latex AUDIOLIB_upSample_zeroInsertion.pdf "Zero insertion by an integer ratio (upSampleRatio = 3)" width=15cm
  *
  * **Layouts** (selected by @c isInterleave):
  *  - planar      (0): input  (numChannels x numSamples),
- *                     output (numChannels x upFactor*numSamples)
+ *                     output (numChannels x upSampleRatio*numSamples)
  *  - interleaved (1): input  (numSamples  x numChannels),
- *                     output (upFactor*numSamples x numChannels)
+ *                     output (upSampleRatio*numSamples x numChannels)
  *
  * @ingroup AUDIOLIB
  */
@@ -46,10 +46,10 @@ extern "C" {
  * @brief Structure containing the parameters to initialize the kernel
  */
 typedef struct {
-   int8_t   funcStyle;    /**< Variant of the function, see @ref AUDIOLIB_FUNCTION_STYLE */
-   uint32_t upFactor;     /**< Upsampling factor n (>= 1)                                */
-   uint32_t phase;        /**< Sample offset of the kept samples, 0 <= phase < upFactor  */
-   uint32_t isInterleave; /**< 0 = planar, 1 = interleaved                               */
+   int8_t   funcStyle;     /**< Variant of the function, see @ref AUDIOLIB_FUNCTION_STYLE */
+   uint32_t upSampleRatio; /**< Upsampling ratio n (>= 1)                                */
+   uint32_t phase;         /**< Sample offset of the kept samples, 0 <= phase < upSampleRatio  */
+   uint32_t isInterleave;  /**< 0 = planar, 1 = interleaved                               */
 } AUDIOLIB_upSample_InitArgs;
 
 /**

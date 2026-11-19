@@ -40,7 +40,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_checkParams(AUDIOLIB_kernelHandle        
    else if (pKerInitArgs->isInterleave > 1U) {
       status = AUDIOLIB_ERR_INVALID_VALUE;
    }
-   else if ((pKerInitArgs->upFactor < 1U) || (pKerInitArgs->phase >= pKerInitArgs->upFactor)) {
+   else if ((pKerInitArgs->upSampleRatio < 1U) || (pKerInitArgs->phase >= pKerInitArgs->upSampleRatio)) {
       status = AUDIOLIB_ERR_INVALID_VALUE;
    }
    else if ((bufParamsIn->dim_x == 0U) || (bufParamsIn->dim_y == 0U)) {
@@ -48,16 +48,16 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init_checkParams(AUDIOLIB_kernelHandle        
       status = AUDIOLIB_ERR_INVALID_DIMENSION;
    }
    else {
-      /* Output must be upFactor times longer along the sample axis. The product is formed in
+      /* Output must be upSampleRatio times longer along the sample axis. The product is formed in
        * 64 bits so a wrapped 32-bit result cannot pass the check. */
-      uint32_t eleSize    = (uint32_t) AUDIOLIB_sizeof(bufParamsIn->data_type);
-      uint32_t numSamples = (pKerInitArgs->isInterleave == 1U) ? bufParamsIn->dim_y : bufParamsIn->dim_x;
-      uint32_t outSamples = (pKerInitArgs->isInterleave == 1U) ? bufParamsOut->dim_y : bufParamsOut->dim_x;
-      uint32_t inChannels = (pKerInitArgs->isInterleave == 1U) ? bufParamsIn->dim_x : bufParamsIn->dim_y;
+      uint32_t eleSize     = (uint32_t) AUDIOLIB_sizeof(bufParamsIn->data_type);
+      uint32_t numSamples  = (pKerInitArgs->isInterleave == 1U) ? bufParamsIn->dim_y : bufParamsIn->dim_x;
+      uint32_t outSamples  = (pKerInitArgs->isInterleave == 1U) ? bufParamsOut->dim_y : bufParamsOut->dim_x;
+      uint32_t inChannels  = (pKerInitArgs->isInterleave == 1U) ? bufParamsIn->dim_x : bufParamsIn->dim_y;
       uint32_t outChannels = (pKerInitArgs->isInterleave == 1U) ? bufParamsOut->dim_x : bufParamsOut->dim_y;
 
       if ((outChannels != inChannels) ||
-          ((uint64_t) outSamples != ((uint64_t) pKerInitArgs->upFactor * (uint64_t) numSamples))) {
+          ((uint64_t) outSamples != ((uint64_t) pKerInitArgs->upSampleRatio * (uint64_t) numSamples))) {
          status = AUDIOLIB_ERR_INVALID_DIMENSION;
       }
       /* Row strides must be positive, element-aligned and hold one full row. */
@@ -105,14 +105,14 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init(AUDIOLIB_kernelHandle             handle,
 
    int32_t elemSize = AUDIOLIB_sizeof(bufParamsIn->data_type);
 
-   pKerPrivArgs->dimXIn       = bufParamsIn->dim_x;
-   pKerPrivArgs->dimYIn       = bufParamsIn->dim_y;
-   pKerPrivArgs->upFactor     = pKerInitArgs->upFactor;
-   pKerPrivArgs->phase        = pKerInitArgs->phase;
-   pKerPrivArgs->isInterleave = pKerInitArgs->isInterleave;
-   pKerPrivArgs->strideIn     = bufParamsIn->stride_y / elemSize;
-   pKerPrivArgs->strideOut    = bufParamsOut->stride_y / elemSize;
-   pKerPrivArgs->dataType     = bufParamsIn->data_type;
+   pKerPrivArgs->dimXIn        = bufParamsIn->dim_x;
+   pKerPrivArgs->dimYIn        = bufParamsIn->dim_y;
+   pKerPrivArgs->upSampleRatio = pKerInitArgs->upSampleRatio;
+   pKerPrivArgs->phase         = pKerInitArgs->phase;
+   pKerPrivArgs->isInterleave  = pKerInitArgs->isInterleave;
+   pKerPrivArgs->strideIn      = bufParamsIn->stride_y / elemSize;
+   pKerPrivArgs->strideOut     = bufParamsOut->stride_y / elemSize;
+   pKerPrivArgs->dataType      = bufParamsIn->data_type;
 
    if (pKerInitArgs->funcStyle == AUDIOLIB_FUNCTION_NATC) {
       if (bufParamsIn->data_type == AUDIOLIB_FLOAT32) {
@@ -129,9 +129,8 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init(AUDIOLIB_kernelHandle             handle,
 
       /* Single-channel interleaved data with unit input/output strides is one contiguous
        * row, so it is processed by the (faster) planar path. */
-      const bool singleChannelPlanar =
-          (pKerPrivArgs->isInterleave == 1U) && (pKerPrivArgs->dimXIn == 1U) && (pKerPrivArgs->strideIn == 1) &&
-          (pKerPrivArgs->strideOut == 1);
+      const bool singleChannelPlanar = (pKerPrivArgs->isInterleave == 1U) && (pKerPrivArgs->dimXIn == 1U) &&
+                                       (pKerPrivArgs->strideIn == 1) && (pKerPrivArgs->strideOut == 1);
       pKerPrivArgs->useNonInterleave = singleChannelPlanar ? 1U : 0U;
       if (bufParamsIn->data_type == AUDIOLIB_FLOAT32) {
 
@@ -145,7 +144,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init(AUDIOLIB_kernelHandle             handle,
          }
          else {
             if (pKerPrivArgs->phase > 0U) {
-               switch (pKerPrivArgs->upFactor) {
+               switch (pKerPrivArgs->upSampleRatio) {
                case 2U:
                case 4U:
                   pKerPrivArgs->execute = AUDIOLIB_upSample2_exec_ci<true, float>;
@@ -176,7 +175,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init(AUDIOLIB_kernelHandle             handle,
                }
             }
             else {
-               switch (pKerPrivArgs->upFactor) {
+               switch (pKerPrivArgs->upSampleRatio) {
                case 2U:
                case 4U:
                   pKerPrivArgs->execute = AUDIOLIB_upSample2_exec_ci<false, float>;
@@ -220,7 +219,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init(AUDIOLIB_kernelHandle             handle,
          }
          else {
             if (pKerPrivArgs->phase > 0U) {
-               switch (pKerPrivArgs->upFactor) {
+               switch (pKerPrivArgs->upSampleRatio) {
                case 2U:
                   pKerPrivArgs->execute = AUDIOLIB_upSample2_exec_ci<true, double>;
                   break;
@@ -248,7 +247,7 @@ AUDIOLIB_STATUS AUDIOLIB_upSample_init(AUDIOLIB_kernelHandle             handle,
                }
             }
             else {
-               switch (pKerPrivArgs->upFactor) {
+               switch (pKerPrivArgs->upSampleRatio) {
                case 2U:
                   pKerPrivArgs->execute = AUDIOLIB_upSample2_exec_ci<false, double>;
                   break;
