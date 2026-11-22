@@ -33,6 +33,7 @@
 #include "AUDIOLIB_mute/AUDIOLIB_mute.h"
 #include "AUDIOLIB_muteNCh/AUDIOLIB_muteNCh.h"
 #include "AUDIOLIB_panning/AUDIOLIB_panning.h"
+#include "AUDIOLIB_overwriteControl/AUDIOLIB_overwriteControl.h"
 #include "AUDIOLIB_nlms/AUDIOLIB_nlms.h"
 #include "AUDIOLIB_rmsSmoothed/AUDIOLIB_rmsSmoothed.h"
 #include "AUDIOLIB_round/AUDIOLIB_round.h"
