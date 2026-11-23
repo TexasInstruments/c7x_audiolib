@@ -15,6 +15,7 @@ def write_header_file(
     header_file_name,
     output_block_size,
     output_num_channels,
+    num_frames=1,
 ):
     """Write input and output signals to a C header file for subBlockStatistics kernel test case verification.
 
@@ -25,6 +26,8 @@ def write_header_file(
         header_file_name (str): Name of the header file to write (e.g., 'staticRefCase1.h').
         output_block_size (int): Number of output samples per channel.
         output_num_channels (int): Number of output channels (numChannels if flagPerChanStats=TRUE, else 1).
+        num_frames (int): Frames stored back to back in the input (stream mode); the output is the running
+            statistic after the last frame.
     """
     test_id = test_case["testId"]
     input_block_size = test_case["inputBlockSize"]
@@ -40,7 +43,7 @@ def write_header_file(
     format_spec = "%.17g" if data_type == "double" else "%.9f"
 
     # Calculate total input samples
-    total_input_samples = input_block_size * num_channels
+    total_input_samples = input_block_size * num_channels * num_frames
 
     # Map statisticsType to descriptive name
     stat_names = {
@@ -95,12 +98,17 @@ def write_header_file(
         )
         f.write(f"#endif\n")
         f.write("{\n")
-        for ch in range(num_channels):
-            start_idx = ch * input_block_size
+        for row in range(num_channels * num_frames):
+            ch = row % num_channels
+            start_idx = row * input_block_size
             end_idx = start_idx + input_block_size
-            f.write(f"// Channel {ch}: samples [{start_idx}:{end_idx - 1}]\n")
+            if num_frames > 1:
+                f.write(f"// Frame {row // num_channels}, ")
+            else:
+                f.write("// ")
+            f.write(f"Channel {ch}: samples [{start_idx}:{end_idx - 1}]\n")
             for i in range(input_block_size):
-                global_idx = ch * input_block_size + i
+                global_idx = row * input_block_size + i
                 # Check for start of a subblock
                 if i % subblock_size == 0:
                     subblock_idx = i // subblock_size
@@ -116,7 +124,7 @@ def write_header_file(
                     f.write(f"\n// End of Subblock {subblock_idx} for Channel {ch}\n")
                 else:
                     f.write("\n" if (i + 1) % 8 == 0 else "")
-            if ch < num_channels - 1:
+            if row < num_channels * num_frames - 1:
                 f.write(f"\n// End of Channel {ch}\n")
         f.write("};\n\n")
 

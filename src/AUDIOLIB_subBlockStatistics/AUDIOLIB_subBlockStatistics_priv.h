@@ -14,7 +14,7 @@
  * C7x Streaming Engine (SE) and Stream Address Generator (SA)
  */
 
-#define AUDIOLIB_SUBBLOCKSTATISTICS_IXX_IXX_OXX_PBLOCK_SIZE (4 * SE_PARAM_SIZE + 4 * SA_PARAM_SIZE)
+#define AUDIOLIB_SUBBLOCKSTATISTICS_IXX_IXX_OXX_PBLOCK_SIZE (6 * SE_PARAM_SIZE + 4 * SA_PARAM_SIZE)
 
 /*!
  *  @brief This is a function pointer type that conforms to the
@@ -80,43 +80,43 @@ AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_init_ci(AUDIOLIB_kernelHandle       
  * @return     Status value indicating success or failure. Refer to @ref
  * AUDIOLIB_STATUS.
  */
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_max_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_min_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_maxAbs_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_mean_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_rms_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_stdDev_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_variance_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_avgEnergy_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_add_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
-template <typename dataType>
+template <typename dataType, int32_t tailVectors>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_sqrAdd_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
@@ -176,6 +176,119 @@ template <typename dataType>
 AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_sqrAdd_exec_cn(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 
+/**
+ * @brief C7x functions of mode OFF for all channels with one sub-block per frame (subBlockSize = dim_x).
+ *
+ * @details The frame is one stream, SE0 the even and SE1 the odd vectors of every row (the per-sub-block read would let
+ * SE1 re-read the whole frame). Each statistic is finished as in the per-sub-block functions; only the
+ * order of the additions differs.
+ */
+template <typename dataType>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_max_frame_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+template <typename dataType>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_min_frame_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+template <typename dataType>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_maxAbs_frame_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+template <typename dataType, int32_t statistic>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_add_frame_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+template <typename dataType, int32_t statistic>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_sqrAdd_frame_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+template <typename dataType, int32_t statistic>
+AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_variance_frame_exec_ci(AUDIOLIB_kernelHandle handle,
+                                                                   void *restrict pIn,
+                                                                   void *restrict pOut);
+
+/**
+ * @brief C7x stream-mode (streamMode ON) execution functions: one running statistic of all channels.
+ *
+ * @details The whole frame is one stream: SE0 reads the even and SE1 the odd vectors of every row (both SEs read
+ * every row when a row is one vector, and the doubled sums are halved, which is exact), into one set of vector
+ * accumulators. One horizontal reduction and one scalar float64 merge follow. @c statistic selects the output of a
+ * family at compile time (sum or mean; sumSquares, avgEnergy or rms; variance or stdDev).
+ */
+template <typename dataType>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_max_stream_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+template <typename dataType>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_min_stream_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+template <typename dataType>
+AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_maxAbs_stream_exec_ci(AUDIOLIB_kernelHandle handle,
+                                                                  void *restrict pIn,
+                                                                  void *restrict pOut);
+
+template <typename dataType, int32_t statistic>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_add_stream_exec_ci(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+template <typename dataType, int32_t statistic>
+AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_sqrAdd_stream_exec_ci(AUDIOLIB_kernelHandle handle,
+                                                                  void *restrict pIn,
+                                                                  void *restrict pOut);
+
+template <typename dataType, int32_t statistic>
+AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_variance_stream_exec_ci(AUDIOLIB_kernelHandle handle,
+                                                                    void *restrict pIn,
+                                                                    void *restrict pOut);
+
+/**
+ * @brief Natural C stream-mode execution function (streamMode ON), all ten statistics.
+ *
+ * @details Merges the whole frame (all channels) into the running state of the handle (streamCount, streamValue,
+ * streamM2) and writes the running statistic, one value. Block sums are taken in float64; variance and stdDev use the
+ * shifted-sum Chan merge documented in AUDIOLIB_subBlockStatistics.h.
+ */
+template <typename dataType>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_stream_exec_cn(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
+
+/* Cycle model (perfEst) of one exec call:
+ *    per sub-block (mode OFF): vector pairs * cycles per vector pair + numBlocks * cycles per sub-block pair
+ *                              + AUDIOLIB_SUBBLOCKSTATISTICS_SUB_BLOCK_CALL_OVERHEAD_CYCLES
+ *    one-sub-block frame of all channels (mode OFF) and stream mode: vector pairs * cycles per vector pair
+ *                              + cycles to finish the frame + AUDIOLIB_SUBBLOCKSTATISTICS_FRAME_CALL_OVERHEAD_CYCLES
+ *                              (+ AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_MERGE_CYCLES in stream mode)
+ * A vector pair is one vector from each streaming engine. The cycles per vector pair are the streaming-engine floor of
+ * the compiled .asm (C7504 and C7524 equal); the other terms are a least-squares fit to the Loki warm cycles of the 281
+ * test cases on both SoCs: mean error 8.0 %, 96 % of the cases within 25 %, worst +38 %. */
+
+/** @brief Cycles per vector pair of max, min, maxAbs, sum, mean and of the float square sums (.asm ii) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_CYCLES_PER_VECTOR_PAIR (1)
+/** @brief Cycles per vector pair of variance, stdDev and of the double square sums (.asm ii) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_SLOW_CYCLES_PER_VECTOR_PAIR (2)
+/** @brief Cycles per pair of sub-blocks outside the vector loop: max, min, maxAbs (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_EXTREME_CYCLES_PER_SUB_BLOCK_PAIR (24)
+/** @brief Cycles per pair of sub-blocks outside the vector loop: sum, mean, sumSquares (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_SUM_CYCLES_PER_SUB_BLOCK_PAIR (36)
+/** @brief Cycles per pair of sub-blocks outside the vector loop: avgEnergy, variance (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_DIVIDE_CYCLES_PER_SUB_BLOCK_PAIR (46)
+/** @brief Cycles per pair of sub-blocks outside the vector loop: rms, stdDev (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_SQRT_CYCLES_PER_SUB_BLOCK_PAIR (94)
+/** @brief Cycles per call of the per-sub-block functions outside their loops (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_SUB_BLOCK_CALL_OVERHEAD_CYCLES (50)
+/** @brief Cycles to finish a frame beyond the call overhead: sum, mean, sumSquares (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_SUM_FRAME_CYCLES (25)
+/** @brief Cycles to finish a frame beyond the call overhead: avgEnergy, variance (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_DIVIDE_FRAME_CYCLES (36)
+/** @brief Cycles to finish a frame beyond the call overhead: rms, stdDev (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_SQRT_FRAME_CYCLES (92)
+/** @brief Cycles per call of the frame and stream functions outside their loops, max, min, maxAbs (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_FRAME_CALL_OVERHEAD_CYCLES (55)
+/** @brief Cycles per stream-mode call to merge the frame into the running statistic (Loki fit) */
+#define AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_MERGE_CYCLES (41)
+
 /*!
  * @brief Structure that is reserved for internal use by the kernel
  */
@@ -214,6 +327,8 @@ typedef struct {
                                                           * @brief Pre-calculated processing width in vector-sized chunks.
                                                           * @details Index `[0]` is for all-channel mode, index `[1]` is for per-channel mode.
                                                           */
+   double   invSubBlockSizes[2]; /**< Exact 1 / subBlockSizes[k], computed in init; same indexing */
+   uint32_t vectorsPerSe[2];     /**< Vectors each SE delivers per sub-block (same indexing as wBlocksArray) */
    uint32_t subBlockSizes[2];                            /**
                                                           * @brief Pre-calculated number of samples per sub-block calculation.
                                                           * @details Index `[0]` is for all-channel mode, index `[1]` is for per-channel mode.
@@ -223,7 +338,21 @@ typedef struct {
    AUDIOLIB_subBlockStatistics_SetArgs  setArgs;         /**< Structure to hold the set parameters*/
    /*! @brief bufPblock array to store SE/SA template */
    uint8_t bufPblock[AUDIOLIB_SUBBLOCKSTATISTICS_IXX_IXX_OXX_PBLOCK_SIZE];
-
+   /* the one-sub-block frame read (outputBlockSize = 1): SE0 the even and SE1 the odd vectors of every row, as one
+      stream; used by the frame functions (mode OFF, all channels) and by stream mode */
+   uint32_t frameSe1Offset; /**< Element offset of SE1: one vector, or 0 when a row is one vector (both SEs then read
+                                 every row and the sums are doubled) */
+   uint32_t framePairTrips; /**< Vectors per SE / 2: trips of the 2-vector-per-SE loops */
+   uint32_t frameOddTrips;  /**< Vectors per SE % 2 */
+   uint32_t frameQuadTrips; /**< Vectors per SE / 4: trips of the 4-vector-per-SE loops */
+   uint32_t frameQuadTail;  /**< Vectors per SE % 4 */
+   double   frameScale;     /**< 0.5 when both SEs read every row (halves the doubled sums exactly), else 1 */
+   uint8_t  streamMode;     /**< Build-time mode from the init args, see @ref AUDIOLIB_subBlockStatistics_StreamMode */
+   /* stream mode (streamMode ON): the running statistic of all channels since init/set */
+   double streamCount; /**< Samples merged since init/set: dim_x * numChannels per call */
+   double streamValue; /**< The extreme (max, min, maxAbs), the sum (sum, mean), the sum of squares (sumSquares,
+                            avgEnergy, rms) or the mean (variance, stdDev) */
+   double streamM2;    /**< Sum of squared deviations from the mean (variance, stdDev only) */
 } AUDIOLIB_subBlockStatistics_PrivArgs;
 
 #endif /* AUDIOLIB_SUBBLOCKSTATISTICS_IXX_IXX_OXX_PRIV_H_ */

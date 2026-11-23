@@ -32,6 +32,8 @@ __attribute__((section(".ddrData"), aligned(64))) int8_t   ddrBuffer[2048 * 1024
 
 int16_t volatile volatileSum = 0; // use volatile to keep compiler from removing this operation
 
+#define AUDIOLIB_SUBBLOCKSTATISTICS_TEST_SENTINEL (0xA5) // byte pattern of the output padding
+
 int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 {
    AUDIOLIB_DEBUGPRINTFN(0, "%s\n", "Entering function");
@@ -57,6 +59,8 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 
    AUDIOLIB_DEBUGPRINTFN(0, "AUDIOLIB_DEBUGPRINT  AUDIOLIB_subBlockStatistics_d CP 0\n");
 
+   // one handle for every case: the stream-mode size is the largest
+   kerInitArgs.streamMode           = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_ON;
    int32_t               handleSize = AUDIOLIB_subBlockStatistics_getHandleSize(&kerInitArgs);
    AUDIOLIB_kernelHandle handle     = malloc(handleSize);
 
@@ -67,8 +71,8 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
    // file IO for Loki benchmarking
    FILE *fpOutputCSV = fopen("AUDIOLIB_subBlockStatistics.csv", "w+");
    fprintf(fpOutputCSV,
-           "Test ID, Bit Width, inSamples, subBlockSize, inChannels, flagPerChanStats, statisticsType, Arch cycles, "
-           "EVM cycles, EVM/Arch, Pass/Fail\n");
+           "Test ID, Bit Width, inSamples, subBlockSize, inChannels, flagPerChanStats, statisticsType, streamMode, "
+           "Arch cycles, EVM cycles, EVM/Arch, Pass/Fail\n");
    // #endif //  #if !defined(EVM_TEST)
 
    for (tpi = 0; tpi < test_cases; tpi++) {
@@ -80,6 +84,7 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
       kerSetArgs.statisticsType   = currPrm.statisticsType;
 
       kerInitArgs.subBlockSize = currPrm.subBlockSize;
+      kerInitArgs.streamMode   = currPrm.streamMode;
 
       for (repCount = 0; repCount < numReps; repCount++) {
          AUDIOLIB_DEBUGPRINTFN(0, "Current TestID: %d Current Repetition: %d\n", currPrm.testID, repCount + 1);
@@ -141,6 +146,15 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 
          /* Only run the test if the buffer allocations fit in the heap */
          if (pIn && pOut && pOutCn) {
+            // stream mode: staticIn holds numFrames frames back to back, one per exec call
+            uint32_t frameBytes = bufParamsIn.dim_x * bufParamsIn.dim_y * AUDIOLIB_sizeof(currPrm.dataType);
+            uint32_t frame;
+            uint32_t outRowBytes = bufParamsOut.dim_x * AUDIOLIB_sizeof(currPrm.dataType);
+            uint32_t row, byte;
+            /* the default check passes a value within 0.23 % (log10 0.001) or 2^-10 of the reference; a case with
+               relTolerance > 0 (the square-root precision cases) needs that relative error and no absolute slack */
+            double log10Tolerance = (currPrm.relTolerance > 0) ? log10(1.0 + currPrm.relTolerance) : 0.001;
+            double absTolerance   = (currPrm.relTolerance > 0) ? 0.0 : (double) powf(2, -10);
 
             if (currPrm.dataType == AUDIOLIB_FLOAT32 || currPrm.dataType == AUDIOLIB_FLOAT64) {
                TI_fillBuffer_float(prm[tpi].testPattern, 0, pIn, prm[tpi].staticIn, bufParamsIn.dim_x,
@@ -172,6 +186,9 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 
             AUDIOLIB_DEBUGPRINTFN(0, "AUDIOLIB_DEBUGPRINT  AUDIOLIB_subBlockStatistics_d CP 2 status_init %d\n",
                                   status_init);
+            // the row padding past the output width must stay untouched (catches writes past the output)
+            memset(pOut, AUDIOLIB_SUBBLOCKSTATISTICS_TEST_SENTINEL, outSizeBytes);
+
             status_opt = AUDIOLIB_subBlockStatistics_exec_checkParams(handle, pIn, pOut);
 
             AUDIOLIB_DEBUGPRINTFN(0, "AUDIOLIB_DEBUGPRINT  AUDIOLIB_subBlockStatistics_d CP 3 status_opt %d\n",
@@ -220,6 +237,27 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
             TI_profile_stop();
 
 #endif // #if !defined(__C7X_HOSTEM__)
+            if (currPrm.streamMode == AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_ON) {
+               // the timing calls above merged extra frames: set() resets the running state, then every frame
+               // is merged once, in order
+               AUDIOLIB_subBlockStatistics_set(handle, &kerSetArgs);
+               for (frame = 0; frame < currPrm.numFrames; frame++) {
+                  TI_fillBuffer_float(prm[tpi].testPattern, 0, pIn, (int8_t *) prm[tpi].staticIn + frame * frameBytes,
+                                      bufParamsIn.dim_x, bufParamsIn.dim_y, bufParamsIn.stride_y,
+                                      AUDIOLIB_sizeof(currPrm.dataType), testPatternString);
+                  status_opt = AUDIOLIB_subBlockStatistics_exec(handle, pIn, pOut);
+               }
+            }
+
+            for (row = 0; row < bufParamsOut.dim_y; row++) {
+               for (byte = outRowBytes; byte < (uint32_t) bufParamsOut.stride_y; byte++) {
+                  if (((uint8_t *) pOut)[row * bufParamsOut.stride_y + byte] !=
+                      AUDIOLIB_SUBBLOCKSTATISTICS_TEST_SENTINEL) {
+                     currentTestFail = 1;
+                  }
+               }
+            }
+
             /* Test _cn kernel */
             kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_NATC;
             kerSetArgs.funcStyle  = AUDIOLIB_FUNCTION_NATC;
@@ -232,17 +270,22 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 #if AUDIOLIB_DEBUGPRINT
             printf("AUDIOLIB_DEBUGPRINT  AUDIOLIB_subBlockStatistics_d CP 5\n");
 #endif
-            TI_profile_start(TI_PROFILE_KERNEL_CN);
-            AUDIOLIB_asm(" MARK 8");
-            status_nat = AUDIOLIB_subBlockStatistics_exec(handle, pIn, pOutCn);
-            AUDIOLIB_asm(" MARK 9");
-            TI_profile_stop();
+            for (frame = 0; frame < currPrm.numFrames; frame++) {
+               TI_fillBuffer_float(prm[tpi].testPattern, 0, pIn, (int8_t *) prm[tpi].staticIn + frame * frameBytes,
+                                   bufParamsIn.dim_x, bufParamsIn.dim_y, bufParamsIn.stride_y,
+                                   AUDIOLIB_sizeof(currPrm.dataType), testPatternString);
+               TI_profile_start(TI_PROFILE_KERNEL_CN);
+               AUDIOLIB_asm(" MARK 8");
+               status_nat = AUDIOLIB_subBlockStatistics_exec(handle, pIn, pOutCn);
+               AUDIOLIB_asm(" MARK 9");
+               TI_profile_stop();
+            }
 
 #if AUDIOLIB_DEBUGPRINT
             printf("AUDIOLIB_DEBUGPRINT  AUDIOLIB_subBlockStatistics_d CP 6 status_nat %d\n", status_nat);
 #endif
             if (currPrm.dataType == AUDIOLIB_FLOAT32 || currPrm.dataType == AUDIOLIB_FLOAT64) {
-               status_nat_vs_opt = TI_compare_mem_2D_float((void *) pOut, (void *) pOutCn, 0.001, (double) powf(2, -10),
+               status_nat_vs_opt = TI_compare_mem_2D_float((void *) pOut, (void *) pOutCn, log10Tolerance, absTolerance,
                                                            bufParamsOut.dim_x, bufParamsOut.dim_y,
                                                            bufParamsOut.stride_y, AUDIOLIB_sizeof(currPrm.dataType));
             }
@@ -261,7 +304,7 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
 
                if (currPrm.dataType == AUDIOLIB_FLOAT32 || currPrm.dataType == AUDIOLIB_FLOAT64) {
                   status_ref_vs_opt = TI_compare_mem_2DDualStride_float(
-                      (void *) pOut, (void *) currPrm.staticOut, 0.001, (double) powf(2, -10), bufParamsOut.dim_x,
+                      (void *) pOut, (void *) currPrm.staticOut, log10Tolerance, absTolerance, bufParamsOut.dim_x,
                       bufParamsOut.dim_y, bufParamsOut.stride_y, bufParamsOut.dim_x * AUDIOLIB_sizeof(currPrm.dataType),
                       AUDIOLIB_sizeof(currPrm.dataType));
                }
@@ -312,10 +355,10 @@ int AUDIOLIB_subBlockStatistics_d(uint32_t *pProfile, uint8_t LevelOfFeedback)
             // #if (!defined(EVM_TEST))
             // write to CSV, must happen prior to write to screen because
             // TI_profile_formula_add clears values in counters
-            fprintf(fpOutputCSV, "%d, %d, %d, %d, %d, %d, %d, %d, %d, %f, %d\n", currPrm.testID,
+            fprintf(fpOutputCSV, "%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %f, %d\n", currPrm.testID,
                     AUDIOLIB_sizeof(currPrm.dataType) * 8, currPrm.inputBlockSize, currPrm.subBlockSize,
-                    currPrm.numChannels, currPrm.flagPerChanStats, currPrm.statisticsType, (int32_t) estCycles,
-                    pProfile[3 * tpi + 1],
+                    currPrm.numChannels, currPrm.flagPerChanStats, currPrm.statisticsType, currPrm.streamMode,
+                    (int32_t) estCycles, pProfile[3 * tpi + 1],
                     ((AUDIOLIB_F32) cycles[TI_PROFILE_KERNEL_OPT_WARM]) / ((AUDIOLIB_F32) estCycles), !currentTestFail);
             // #endif // #if (!defined(EVM_TEST))
 
@@ -382,8 +425,11 @@ int coverage_test_main()
    int32_t                              currentTestFail = 0;
    AUDIOLIB_subBlockStatistics_InitArgs kerInitArgs;
 
+   kerInitArgs.streamMode           = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_ON;
+   kerInitArgs.subBlockSize         = 16;
    int32_t               handleSize = AUDIOLIB_subBlockStatistics_getHandleSize(&kerInitArgs);
    AUDIOLIB_kernelHandle handle     = malloc(handleSize);
+   kerInitArgs.streamMode           = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF;
 
    AUDIOLIB_STATUS status_nat;
    AUDIOLIB_STATUS status_opt;
@@ -420,7 +466,7 @@ int coverage_test_main()
    pIn1 = (void *) malloc(In1Size);
    pOut = (void *) malloc(OutSize);
 
-   while (testNum <= 1002) {
+   while (testNum <= 1013) {
 
       switch (testNum) {
       case 1000:
@@ -481,6 +527,193 @@ int coverage_test_main()
              AUDIOLIB_subBlockStatistics_init_checkParams(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
          currentTestFail = ((status_nat != AUDIOLIB_ERR_INVALID_TYPE) || (status_opt != AUDIOLIB_ERR_INVALID_TYPE));
          break;
+      case 1003: // stream mode other than OFF/ON
+         bufParamsIn0Temp       = bufParamsIn0;
+         bufParamsOutTemp       = bufParamsOut;
+         kerInitArgs.streamMode = 2;
+         status_opt =
+             AUDIOLIB_subBlockStatistics_init_checkParams(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         currentTestFail = (status_opt != AUDIOLIB_ERR_INVALID_VALUE);
+         break;
+      case 1004: // stream mode needs subBlockSize == dim_x
+         bufParamsIn0Temp         = bufParamsIn0;
+         bufParamsOutTemp         = bufParamsOut;
+         kerInitArgs.streamMode   = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_ON;
+         kerInitArgs.subBlockSize = bufParamsIn0Temp.dim_x / 2;
+         status_opt =
+             AUDIOLIB_subBlockStatistics_init_checkParams(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         currentTestFail = (status_opt != AUDIOLIB_ERR_INVALID_VALUE);
+         break;
+      case 1005: { /* stream mode keeps one statistic of all channels: set() rejects per channel with 2+ channels and
+                      keeps the settings of the last accepted set() */
+         AUDIOLIB_subBlockStatistics_SetArgs kerSetArgs, kerGetArgs;
+         AUDIOLIB_STATUS                     status_init, status_valid;
+         bufParamsIn0Temp         = bufParamsIn0;
+         bufParamsOutTemp         = bufParamsOut;
+         kerInitArgs.streamMode   = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_ON;
+         kerInitArgs.subBlockSize = bufParamsIn0Temp.dim_x;
+         kerInitArgs.funcStyle    = AUDIOLIB_FUNCTION_OPTIMIZED;
+         status_init = AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         kerSetArgs.flagPerChanStats = 0;
+         kerSetArgs.statisticsType   = AUDIOLIB_STAT_MEAN;
+         kerSetArgs.funcStyle        = AUDIOLIB_FUNCTION_OPTIMIZED;
+         status_valid                = AUDIOLIB_subBlockStatistics_set(handle, &kerSetArgs);
+         kerSetArgs.flagPerChanStats = 1;
+         kerSetArgs.statisticsType   = AUDIOLIB_STAT_MAX;
+         status_opt                  = AUDIOLIB_subBlockStatistics_set(handle, &kerSetArgs);
+         AUDIOLIB_subBlockStatistics_get(handle, &kerGetArgs);
+         currentTestFail = ((status_init != AUDIOLIB_SUCCESS) || (status_valid != AUDIOLIB_SUCCESS) ||
+                            (status_opt != AUDIOLIB_ERR_INVALID_VALUE) || (kerGetArgs.flagPerChanStats != 0) ||
+                            (kerGetArgs.statisticsType != AUDIOLIB_STAT_MEAN));
+         break;
+      }
+      case 1006: { /* stream mode: set() restarts the running state (max of 1, then min and mean of 2 alone) */
+         AUDIOLIB_subBlockStatistics_SetArgs kerSetArgs;
+         float                              *pInFloat = (float *) pIn, outMax, outMin, outMean;
+         int32_t                             mode, i, failures = 0;
+         memset(&kerSetArgs, 0, sizeof(kerSetArgs));
+         bufParamsIn0Temp         = bufParamsIn0;
+         bufParamsOutTemp         = bufParamsOut;
+         bufParamsOutTemp.dim_x   = 1;
+         kerInitArgs.streamMode   = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_ON;
+         kerInitArgs.subBlockSize = bufParamsIn0.dim_x;
+         /* 0: natural C, 1: optimized */
+         for (mode = 0; mode < 2; mode++) {
+            kerInitArgs.funcStyle = (mode == 0) ? AUDIOLIB_FUNCTION_NATC : AUDIOLIB_FUNCTION_OPTIMIZED;
+            kerSetArgs.funcStyle  = kerInitArgs.funcStyle;
+            AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+            for (i = 0; i < (int32_t) (In0Size / sizeof(float)); i++) {
+               pInFloat[i] = 1.0f;
+            }
+            kerSetArgs.statisticsType = AUDIOLIB_STAT_MAX;
+            AUDIOLIB_subBlockStatistics_set(handle, &kerSetArgs);
+            AUDIOLIB_subBlockStatistics_exec(handle, pIn, pOut);
+            outMax = *(float *) pOut;
+            for (i = 0; i < (int32_t) (In0Size / sizeof(float)); i++) {
+               pInFloat[i] = 2.0f;
+            }
+            kerSetArgs.statisticsType = AUDIOLIB_STAT_MIN;
+            AUDIOLIB_subBlockStatistics_set(handle, &kerSetArgs);
+            AUDIOLIB_subBlockStatistics_exec(handle, pIn, pOut);
+            outMin                    = *(float *) pOut;
+            kerSetArgs.statisticsType = AUDIOLIB_STAT_MEAN;
+            AUDIOLIB_subBlockStatistics_set(handle, &kerSetArgs);
+            AUDIOLIB_subBlockStatistics_exec(handle, pIn, pOut);
+            outMean = *(float *) pOut;
+            if ((outMax != 1.0f) || (outMin != 2.0f) || (outMean != 2.0f)) {
+               failures++;
+            }
+         }
+         currentTestFail          = (failures != 0);
+         kerInitArgs.streamMode   = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF;
+         kerInitArgs.subBlockSize = 16;
+         break;
+      }
+      case 1007: { /* null pointers: output buffer parameters and init args */
+         AUDIOLIB_STATUS statusOut, statusArgs;
+         bufParamsIn0Temp = bufParamsIn0;
+         bufParamsOutTemp = bufParamsOut;
+         statusOut        = AUDIOLIB_subBlockStatistics_init_checkParams(handle, &bufParamsIn0Temp, NULL, &kerInitArgs);
+         statusArgs = AUDIOLIB_subBlockStatistics_init_checkParams(handle, &bufParamsIn0Temp, &bufParamsOutTemp, NULL);
+         currentTestFail = ((statusOut != AUDIOLIB_ERR_NULL_POINTER) || (statusArgs != AUDIOLIB_ERR_NULL_POINTER));
+         break;
+      }
+      case 1008: { /* null input or output pointer at exec time */
+         AUDIOLIB_STATUS statusIn, statusOut;
+         statusIn        = AUDIOLIB_subBlockStatistics_exec_checkParams(handle, NULL, pOut);
+         statusOut       = AUDIOLIB_subBlockStatistics_exec_checkParams(handle, pIn, NULL);
+         currentTestFail = ((statusIn != AUDIOLIB_ERR_NULL_POINTER) || (statusOut != AUDIOLIB_ERR_NULL_POINTER));
+         break;
+      }
+      case 1009: { /* get() and set() with null pointers */
+         AUDIOLIB_subBlockStatistics_SetArgs kerSetArgs;
+         AUDIOLIB_STATUS                     statusGetHandle, statusGetArgs, statusSet;
+         memset(&kerSetArgs, 0, sizeof(kerSetArgs));
+         statusGetHandle = AUDIOLIB_subBlockStatistics_get(NULL, &kerSetArgs);
+         statusGetArgs   = AUDIOLIB_subBlockStatistics_get(handle, NULL);
+         statusSet       = AUDIOLIB_subBlockStatistics_set(NULL, &kerSetArgs);
+         currentTestFail = ((statusGetHandle != AUDIOLIB_ERR_NULL_POINTER) ||
+                            (statusGetArgs != AUDIOLIB_ERR_NULL_POINTER) || (statusSet != AUDIOLIB_ERR_NULL_POINTER));
+         break;
+      }
+      case 1010: { /* init rejects dim_x = 0, subBlockSize = 0 and a dim_x that is not a multiple of subBlockSize */
+         AUDIOLIB_STATUS statusDim, statusSbs, statusMultiple;
+         bufParamsIn0Temp         = bufParamsIn0;
+         bufParamsOutTemp         = bufParamsOut;
+         kerInitArgs.streamMode   = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF;
+         kerInitArgs.funcStyle    = AUDIOLIB_FUNCTION_OPTIMIZED;
+         bufParamsIn0Temp.dim_x   = 0;
+         kerInitArgs.subBlockSize = 4;
+         statusDim = AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         bufParamsIn0Temp.dim_x   = bufParamsIn0.dim_x;
+         kerInitArgs.subBlockSize = 0;
+         statusSbs = AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         kerInitArgs.subBlockSize = bufParamsIn0.dim_x - 1;
+         statusMultiple  = AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         currentTestFail = ((statusDim != AUDIOLIB_ERR_INVALID_VALUE) || (statusSbs != AUDIOLIB_ERR_INVALID_VALUE) ||
+                            (statusMultiple != AUDIOLIB_ERR_INVALID_VALUE));
+         kerInitArgs.subBlockSize = 16;
+         break;
+      }
+      case 1011: { /* init and set without init_checkParams reject a data type other than FLOAT32/FLOAT64 */
+         AUDIOLIB_subBlockStatistics_SetArgs kerSetArgs;
+         AUDIOLIB_STATUS                     statusNatc, statusOpt, statusStream, statusSet;
+         memset(&kerSetArgs, 0, sizeof(kerSetArgs));
+         bufParamsIn0Temp           = bufParamsIn0;
+         bufParamsOutTemp           = bufParamsOut;
+         bufParamsIn0Temp.data_type = AUDIOLIB_UINT32;
+         bufParamsOutTemp.data_type = AUDIOLIB_UINT32;
+         kerInitArgs.subBlockSize   = bufParamsIn0.dim_x;
+         kerInitArgs.funcStyle      = AUDIOLIB_FUNCTION_NATC;
+         kerInitArgs.streamMode     = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF;
+         statusNatc = AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         kerInitArgs.funcStyle = AUDIOLIB_FUNCTION_OPTIMIZED;
+         statusOpt = AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         kerInitArgs.streamMode = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_ON;
+         statusStream    = AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs);
+         statusSet       = AUDIOLIB_subBlockStatistics_set(handle, &kerSetArgs);
+         currentTestFail = ((statusNatc != AUDIOLIB_ERR_INVALID_TYPE) || (statusOpt != AUDIOLIB_ERR_INVALID_TYPE) ||
+                            (statusStream != AUDIOLIB_ERR_INVALID_TYPE) || (statusSet != AUDIOLIB_ERR_INVALID_TYPE));
+         kerInitArgs.streamMode   = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF;
+         kerInitArgs.subBlockSize = 16;
+         break;
+      }
+      case 1012: { /* the handle size without init args is the mode-OFF size */
+         kerInitArgs.streamMode = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF;
+         currentTestFail        = (AUDIOLIB_subBlockStatistics_getHandleSize(NULL) !=
+                            AUDIOLIB_subBlockStatistics_getHandleSize(&kerInitArgs));
+         break;
+      }
+      case 1013: { /* set() rejects a statistic outside AUDIOLIB_StatisticsType in every function family */
+         AUDIOLIB_subBlockStatistics_SetArgs kerSetArgs;
+         int32_t                             mode, failures = 0;
+         memset(&kerSetArgs, 0, sizeof(kerSetArgs));
+         bufParamsIn0Temp            = bufParamsIn0;
+         bufParamsOutTemp            = bufParamsOut;
+         bufParamsOutTemp.dim_x      = 1;
+         kerSetArgs.statisticsType   = AUDIOLIB_STAT_SUM_SQUARES + 1;
+         kerSetArgs.flagPerChanStats = 0;
+         /* 0: natural C, 1: optimized per sub-block, 2: optimized frame, 3: stream mode */
+         for (mode = 0; mode < 4; mode++) {
+            kerInitArgs.funcStyle = (mode == 0) ? AUDIOLIB_FUNCTION_NATC : AUDIOLIB_FUNCTION_OPTIMIZED;
+            kerInitArgs.streamMode =
+                (mode == 3) ? AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_ON : AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF;
+            kerInitArgs.subBlockSize = (mode == 1) ? (bufParamsIn0.dim_x / 2) : bufParamsIn0.dim_x;
+            bufParamsOutTemp.dim_x   = bufParamsIn0.dim_x / kerInitArgs.subBlockSize;
+            kerSetArgs.funcStyle     = kerInitArgs.funcStyle;
+            if (AUDIOLIB_subBlockStatistics_init(handle, &bufParamsIn0Temp, &bufParamsOutTemp, &kerInitArgs) !=
+                AUDIOLIB_SUCCESS) {
+               failures++;
+            }
+            if (AUDIOLIB_subBlockStatistics_set(handle, &kerSetArgs) != AUDIOLIB_ERR_INVALID_VALUE) {
+               failures++;
+            }
+         }
+         currentTestFail          = (failures != 0);
+         kerInitArgs.streamMode   = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF;
+         kerInitArgs.subBlockSize = 16;
+         break;
+      }
 
       default:
          break;

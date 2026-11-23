@@ -4,12 +4,11 @@
 
 #include "AUDIOLIB_subBlockStatistics_priv.h"
 #include <cmath>
+#include <limits>
 
 // Templatized inline functions for per-channel statistics
 template <typename dataType> inline dataType AUDIOLIB_perChan_max_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size == 0)
-      return dataType(0);
    dataType max_val = data[0];
    for (uint32_t i = 1; i < size; ++i) {
       if (data[i] > max_val)
@@ -20,8 +19,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_max_exec_cn(const 
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_min_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size == 0)
-      return dataType(0);
    dataType min_val = data[0];
    for (uint32_t i = 1; i < size; ++i) {
       if (data[i] < min_val)
@@ -32,8 +29,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_min_exec_cn(const 
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_maxAbs_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size == 0)
-      return dataType(0);
    dataType max_abs = std::abs(data[0]);
    for (uint32_t i = 1; i < size; ++i) {
       dataType abs_val = std::abs(data[i]);
@@ -45,8 +40,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_maxAbs_exec_cn(con
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_mean_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size == 0)
-      return dataType(0);
    dataType sum = dataType(0);
    for (uint32_t i = 0; i < size; ++i) {
       sum += data[i];
@@ -56,8 +49,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_mean_exec_cn(const
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_rms_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size == 0)
-      return dataType(0);
    dataType sum_squares = dataType(0);
    for (uint32_t i = 0; i < size; ++i) {
       sum_squares += data[i] * data[i];
@@ -67,8 +58,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_rms_exec_cn(const 
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_stdDev_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size <= 1)
-      return dataType(0);
    dataType mean          = AUDIOLIB_perChan_mean_exec_cn(data, size);
    dataType sumSquaredDev = dataType(0);
    for (uint32_t i = 0; i < size; ++i) {
@@ -80,8 +69,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_stdDev_exec_cn(con
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_var_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size <= 1)
-      return dataType(0);
    dataType mean          = AUDIOLIB_perChan_mean_exec_cn(data, size);
    dataType sumSquaredDev = dataType(0);
    for (uint32_t i = 0; i < size; ++i) {
@@ -93,8 +80,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_var_exec_cn(const 
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_avgEnergy_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size == 0)
-      return dataType(0);
    dataType sum_squares = dataType(0);
    for (uint32_t i = 0; i < size; ++i) {
       sum_squares += data[i] * data[i];
@@ -104,8 +89,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_avgEnergy_exec_cn(
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_add_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size == 0)
-      return dataType(0);
    dataType sum = dataType(0);
    for (uint32_t i = 0; i < size; ++i) {
       sum += data[i];
@@ -115,8 +98,6 @@ template <typename dataType> inline dataType AUDIOLIB_perChan_add_exec_cn(const 
 
 template <typename dataType> inline dataType AUDIOLIB_perChan_sqrAdd_exec_cn(const dataType *data, uint32_t size)
 {
-   if (size == 0)
-      return dataType(0);
    dataType sum_squares = dataType(0);
    for (uint32_t i = 0; i < size; ++i) {
       sum_squares += data[i] * data[i];
@@ -132,8 +113,6 @@ inline dataType AUDIOLIB_allChan_max_exec_cn(const dataType *pInLocal,
                                              uint32_t        strideIn,
                                              uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0)
-      return dataType(0);
    dataType max_val = pInLocal[0 * strideIn + subBlockIdx * subBlockSize];
    for (uint32_t ch = 0; ch < channels; ++ch) {
       for (uint32_t j = 0; j < subBlockSize; ++j) {
@@ -152,8 +131,6 @@ inline dataType AUDIOLIB_allChan_min_exec_cn(const dataType *pInLocal,
                                              uint32_t        strideIn,
                                              uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0)
-      return dataType(0);
    dataType min_val = pInLocal[0 * strideIn + subBlockIdx * subBlockSize];
    for (uint32_t ch = 0; ch < channels; ++ch) {
       for (uint32_t j = 0; j < subBlockSize; ++j) {
@@ -172,8 +149,6 @@ inline dataType AUDIOLIB_allChan_maxAbs_exec_cn(const dataType *pInLocal,
                                                 uint32_t        strideIn,
                                                 uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0)
-      return dataType(0);
    dataType max_abs = std::abs(pInLocal[0 * strideIn + subBlockIdx * subBlockSize]);
    for (uint32_t ch = 0; ch < channels; ++ch) {
       for (uint32_t j = 0; j < subBlockSize; ++j) {
@@ -192,8 +167,6 @@ inline dataType AUDIOLIB_allChan_mean_exec_cn(const dataType *pInLocal,
                                               uint32_t        strideIn,
                                               uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0)
-      return dataType(0);
    dataType sum          = dataType(0);
    uint32_t totalSamples = subBlockSize * channels;
    for (uint32_t ch = 0; ch < channels; ++ch) {
@@ -211,8 +184,6 @@ inline dataType AUDIOLIB_allChan_rms_exec_cn(const dataType *pInLocal,
                                              uint32_t        strideIn,
                                              uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0)
-      return dataType(0);
    dataType sum_squares  = dataType(0);
    uint32_t totalSamples = subBlockSize * channels;
    for (uint32_t ch = 0; ch < channels; ++ch) {
@@ -231,8 +202,6 @@ inline dataType AUDIOLIB_allChan_stdDev_exec_cn(const dataType *pInLocal,
                                                 uint32_t        strideIn,
                                                 uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0 || subBlockSize * channels <= 1)
-      return dataType(0);
    dataType mean          = AUDIOLIB_allChan_mean_exec_cn(pInLocal, subBlockSize, channels, strideIn, subBlockIdx);
    dataType sumSquaredDev = dataType(0);
    uint32_t totalSamples  = subBlockSize * channels;
@@ -252,8 +221,6 @@ inline dataType AUDIOLIB_allChan_var_exec_cn(const dataType *pInLocal,
                                              uint32_t        strideIn,
                                              uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0 || subBlockSize * channels <= 1)
-      return dataType(0);
    dataType mean          = AUDIOLIB_allChan_mean_exec_cn(pInLocal, subBlockSize, channels, strideIn, subBlockIdx);
    dataType sumSquaredDev = dataType(0);
    uint32_t totalSamples  = subBlockSize * channels;
@@ -273,8 +240,6 @@ inline dataType AUDIOLIB_allChan_avgEnergy_exec_cn(const dataType *pInLocal,
                                                    uint32_t        strideIn,
                                                    uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0)
-      return dataType(0);
    dataType sum_squares  = dataType(0);
    uint32_t totalSamples = subBlockSize * channels;
    for (uint32_t ch = 0; ch < channels; ++ch) {
@@ -293,8 +258,6 @@ inline dataType AUDIOLIB_allChan_add_exec_cn(const dataType *pInLocal,
                                              uint32_t        strideIn,
                                              uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0)
-      return dataType(0);
    dataType sum = dataType(0);
    for (uint32_t ch = 0; ch < channels; ++ch) {
       for (uint32_t j = 0; j < subBlockSize; ++j) {
@@ -311,8 +274,6 @@ inline dataType AUDIOLIB_allChan_sqrAdd_exec_cn(const dataType *pInLocal,
                                                 uint32_t        strideIn,
                                                 uint32_t        subBlockIdx)
 {
-   if (subBlockSize == 0 || channels == 0)
-      return dataType(0);
    dataType sum_squares = dataType(0);
    for (uint32_t ch = 0; ch < channels; ++ch) {
       for (uint32_t j = 0; j < subBlockSize; ++j) {
@@ -703,6 +664,110 @@ AUDIOLIB_subBlockStatistics_sqrAdd_exec_cn(AUDIOLIB_kernelHandle handle, void *r
    return status;
 }
 
+template <typename dataType>
+AUDIOLIB_STATUS
+AUDIOLIB_subBlockStatistics_stream_exec_cn(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut)
+{
+   AUDIOLIB_STATUS                       status       = AUDIOLIB_SUCCESS;
+   AUDIOLIB_subBlockStatistics_PrivArgs *pKerPrivArgs = (AUDIOLIB_subBlockStatistics_PrivArgs *) handle;
+
+   AUDIOLIB_DEBUGPRINTFN(0, "%s\n", "Enter AUDIOLIB_subBlockStatistics_stream_exec_cn");
+
+   dataType *restrict pInLocal  = (dataType *) pIn;
+   dataType *restrict pOutLocal = (dataType *) pOut;
+
+   uint32_t inputBlockSize = pKerPrivArgs->inputBlockSize;
+   uint32_t channels       = pKerPrivArgs->numChannels;
+   uint32_t strideIn       = pKerPrivArgs->strideInElements;
+   uint8_t  statisticsType = pKerPrivArgs->statisticsType;
+
+   // one running state for all channels
+   double na = pKerPrivArgs->streamCount;                   // samples merged so far
+   double nb = (double) inputBlockSize * (double) channels; // samples of this frame
+   double n  = na + nb;
+
+   // block sums of this frame, in float64; shifted sums about the frame's first sample for variance/stdDev
+   double shift    = (double) pInLocal[0];
+   double blockMax = -std::numeric_limits<double>::infinity();
+   double blockMin = std::numeric_limits<double>::infinity();
+   double blockAbs = 0.0;
+   double sum      = 0.0;
+   double sumSq    = 0.0;
+   double sumD     = 0.0;
+   double sumDSq   = 0.0;
+   for (uint32_t ch = 0; ch < channels; ++ch) {
+      for (uint32_t i = 0; i < inputBlockSize; ++i) {
+         double x = (double) pInLocal[ch * strideIn + i];
+         double d = x - shift;
+         blockMax = (x > blockMax) ? x : blockMax;
+         blockMin = (x < blockMin) ? x : blockMin;
+         blockAbs = (std::fabs(x) > blockAbs) ? std::fabs(x) : blockAbs;
+         sum += x;
+         sumSq += x * x;
+         sumD += d;
+         sumDSq += d * d;
+      }
+   }
+
+   double value  = pKerPrivArgs->streamValue;
+   double m2     = pKerPrivArgs->streamM2;
+   double result = 0.0;
+   switch (statisticsType) {
+   case AUDIOLIB_STAT_MAX:
+      value  = (blockMax > value) ? blockMax : value;
+      result = value;
+      break;
+   case AUDIOLIB_STAT_MIN:
+      value  = (blockMin < value) ? blockMin : value;
+      result = value;
+      break;
+   case AUDIOLIB_STAT_MAX_ABS:
+      value  = (blockAbs > value) ? blockAbs : value;
+      result = value;
+      break;
+   case AUDIOLIB_STAT_MEAN:
+      value += sum;
+      result = value / n;
+      break;
+   case AUDIOLIB_STAT_RMS:
+      value += sumSq;
+      result = std::sqrt(value / n);
+      break;
+   case AUDIOLIB_STAT_STDDEV:
+   case AUDIOLIB_STAT_VARIANCE: {
+      // Chan et al. merge of the frame (nb samples) into the running mean and M2 (na samples)
+      double blockMean = shift + sumD / nb;
+      double blockM2   = sumDSq - sumD * sumD / nb;
+      blockM2          = (blockM2 > 0.0) ? blockM2 : 0.0; // rounding can make it slightly negative
+      double delta     = blockMean - value;
+      value            = value + delta * nb / n;
+      m2               = m2 + blockM2 + delta * delta * na * nb / n;
+      result           = (statisticsType == AUDIOLIB_STAT_VARIANCE) ? m2 / n : std::sqrt(m2 / n);
+      break;
+   }
+   case AUDIOLIB_STAT_AVG_ENERGY:
+      value += sumSq;
+      result = value / n;
+      break;
+   case AUDIOLIB_STAT_SUM:
+      value += sum;
+      result = value;
+      break;
+   case AUDIOLIB_STAT_SUM_SQUARES:
+   default: // set() accepts only AUDIOLIB_StatisticsType values
+      value += sumSq;
+      result = value;
+      break;
+   }
+
+   pKerPrivArgs->streamValue = value;
+   pKerPrivArgs->streamM2    = m2;
+   pOutLocal[0]              = (dataType) result;
+   pKerPrivArgs->streamCount = n;
+
+   return status;
+}
+
 // explicit instantiation for the different data type versions
 template AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_max_exec_cn<float>(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
@@ -752,5 +817,11 @@ template AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_avgEnergy_exec_cn<double>(A
 template AUDIOLIB_STATUS
 AUDIOLIB_subBlockStatistics_add_exec_cn<double>(AUDIOLIB_kernelHandle handle, void *restrict pIn, void *restrict pOut);
 template AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_sqrAdd_exec_cn<double>(AUDIOLIB_kernelHandle handle,
+                                                                            void *restrict pIn,
+                                                                            void *restrict pOut);
+template AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_stream_exec_cn<float>(AUDIOLIB_kernelHandle handle,
+                                                                           void *restrict pIn,
+                                                                           void *restrict pOut);
+template AUDIOLIB_STATUS AUDIOLIB_subBlockStatistics_stream_exec_cn<double>(AUDIOLIB_kernelHandle handle,
                                                                             void *restrict pIn,
                                                                             void *restrict pOut);

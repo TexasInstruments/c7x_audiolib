@@ -35,6 +35,8 @@ def gen_testCaseParams(testParamsFile, currPrm):
     strideOut = currPrm["strideOut"]
     statisticsType = currPrm["statisticsType"]
     flagPerChanStats = currPrm["flagPerChanStats"]
+    streamMode = currPrm["streamMode"]
+    numFrames = currPrm["numFrames"]
     testType = currPrm["testType"]
     demoCase = currPrm["demoCase"]
     outputDataLocation = currPrm["outputDataLocation"]
@@ -70,6 +72,9 @@ def gen_testCaseParams(testParamsFile, currPrm):
     idatFile.write("%s, // numChannels \n" % ((inChannels)))
     idatFile.write("%s, // statisticsType \n" % ((statisticsType)))
     idatFile.write("%d, // flagPerChanStats \n" % (1 if flagPerChanStats else 0))
+    idatFile.write("%d, // streamMode \n" % (streamMode))
+    idatFile.write("%d, // numFrames \n" % (numFrames))
+    idatFile.write("%s, // relTolerance \n" % (currPrm["relTolerance"]))
     idatFile.write(
         "AUDIOLIB_CALC_STRIDE(%s * sizeof(%s), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideIn \n"
         % ((strideIn), (dType))
@@ -147,6 +152,12 @@ def process_test_case(testCase):
     testCase["statisticsType"] = int(testCase["statisticsType"])
     testCase["testType"] = testCase["testType"]
     testCase["flagPerChanStats"] = testCase["flagPerChanStats"].upper() == "TRUE"
+    # stream-mode columns; rows without them are per-sub-block cases with one frame of uniform noise
+    testCase["streamMode"] = int(testCase.get("streamMode") or 0)
+    testCase["numFrames"] = int(testCase.get("numFrames") or 1)
+    testCase["signalType"] = testCase.get("signalType") or "uniform"
+    # relative-error bound of the comparison (0: the default); the square-root precision cases use it
+    testCase["relTolerance"] = testCase.get("relTolerance") or "0"
     return testCase
 
 
@@ -167,6 +178,12 @@ def gen_test_case_header_file(testCase):
     testType = testCase["testType"]
     flagPerChanStats = testCase["flagPerChanStats"]
     dataType = testCase["sampleDataType"]
+    streamMode = testCase["streamMode"]
+    numFrames = testCase["numFrames"]
+    signalType = testCase["signalType"]
+
+    # Reproducible data per test ID
+    np.random.seed(testId)
 
     # Create an instance of AUDIOLIB_subBlockStatistics
     subBlockStats_processor = AUDIOLIB_subBlockStatistics(
@@ -176,12 +193,13 @@ def gen_test_case_header_file(testCase):
         subBlockSize=subBlockSize,
         statisticsType=statisticsType,
         flagPerChanStats=flagPerChanStats,
+        streamMode=streamMode,
     )
 
     # Calculate output block size and output channels
     outputBlockSize = inputBlockSize // subBlockSize
     outputNumChannels = numChannels if flagPerChanStats else 1
-    totalInputSamples = inputBlockSize * numChannels
+    totalInputSamples = inputBlockSize * numChannels * numFrames
     totalOutputSamples = outputBlockSize * outputNumChannels
 
     # Generate input signal in planar format [ch0_samples, ch1_samples, ...]
@@ -190,7 +208,7 @@ def gen_test_case_header_file(testCase):
     else:
         inputSignal = np.zeros(totalInputSamples, dtype=np.float32)
 
-    for ch in range(numChannels):
+    for ch in range(numChannels * numFrames):
         startIdx = ch * inputBlockSize
         if dataType == "double":
             inputSignal[startIdx : startIdx + inputBlockSize] = np.random.uniform(
@@ -201,10 +219,25 @@ def gen_test_case_header_file(testCase):
                 low=-1.0, high=1.0, size=inputBlockSize
             ).astype(np.float32)
 
+    # Signal shapes for the stream-mode regression cases
+    if signalType == "zeros":  # silence: rms and stdDev must be 0, not NaN
+        inputSignal[:] = 0.0
+    elif signalType == "constant":  # stdDev and variance must be 0 (0.1 is not exact in binary)
+        inputSignal[:] = 0.1
+    elif signalType == "dc":  # large offset: the variance must not cancel
+        inputSignal += 100.0
+    elif signalType == "negative":  # every sample below 0: max must not return a fill value or 0
+        inputSignal -= 2.0
+
     inputSignalFlat = inputSignal  # Already flat
 
     # Execute the subBlockStatistics algorithm using the class
-    outputSignal = subBlockStats_processor.exec(inputSignalFlat)
+    if streamMode:
+        outputSignal = subBlockStats_processor.exec_stream(
+            inputSignalFlat.reshape(numFrames, numChannels * inputBlockSize)
+        )
+    else:
+        outputSignal = subBlockStats_processor.exec(inputSignalFlat)
 
     # Write header file
     headerFileName = f"staticRefCase{testId}.h"
@@ -215,6 +248,7 @@ def gen_test_case_header_file(testCase):
         headerFileName,
         outputBlockSize,
         outputNumChannels,
+        numFrames,
     )
 
     # Return min and max of output
@@ -225,7 +259,7 @@ def gen_test_case_header_file(testCase):
 
 # Main processing
 testCasesCsvFile = "../AUDIOLIB_subBlockStatistics/test_cases_list.csv"
-testIdList = list(range(1, 200))
+testIdList = list(range(1, 282))
 
 
 def gen_test_case(testCase):
