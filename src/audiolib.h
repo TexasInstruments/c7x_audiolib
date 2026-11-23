@@ -23,6 +23,7 @@
 #include "AUDIOLIB_downSample/AUDIOLIB_downSample.h"
 #include "AUDIOLIB_envelopeDetector/AUDIOLIB_envelopeDetector.h"
 #include "AUDIOLIB_floor/AUDIOLIB_floor.h"
+#include "AUDIOLIB_frameStatistics/AUDIOLIB_frameStatistics.h"
 #include "AUDIOLIB_gain/AUDIOLIB_gain.h"
 #include "AUDIOLIB_gainSmoothing/AUDIOLIB_gainSmoothing.h"
 #include "AUDIOLIB_gainNCh/AUDIOLIB_gainNCh.h"

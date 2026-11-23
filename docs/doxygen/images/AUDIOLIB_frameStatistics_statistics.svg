@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+<path d="M0,0 L9,3 L0,6 Z" fill="#4b5563"/>
+</marker>
+<style>
+text{font-family:Arial,sans-serif;fill:#1f2937}
+.title{font-size:22px;font-weight:bold}
+.sub{font-size:14px;fill:#4b5563}
+.head{font-size:14px;font-weight:bold}
+.small{font-size:13px}
+.lbl{font-size:13px;fill:#4b5563}
+.num{font-size:14px}
+.col{fill:#dbeafe;stroke:#2563eb;stroke-width:2}
+.th{fill:#e5e7eb;stroke:#9ca3af;stroke-width:1}
+.tr{fill:#ffffff;stroke:#d1d5db;stroke-width:1}
+.trx{fill:#fef3c7;stroke:#d1d5db;stroke-width:1}
+.line{stroke:#4b5563;stroke-width:2;fill:none;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1000" height="500" fill="#ffffff"/>
+
+<text x="500" y="36" text-anchor="middle" class="title">frameStatistics: every statistic of one sample time (column s4 of the previous figure)</text>
+<text x="500" y="60" text-anchor="middle" class="sub">C = 3 channels give the values 3, 0, 7 at sample time s4; statisticsType selects which result is written to out[s4]</text>
+
+<!-- the column -->
+<text x="130" y="128" text-anchor="middle" class="head">x[c][s4]</text>
+<rect class="col" x="100" y="140" width="60" height="120"/>
+<path d="M100,180 H160 M100,220 H160" stroke="#2563eb" stroke-width="1"/>
+<text x="88" y="165" text-anchor="end" class="lbl">ch 0</text><text x="88" y="205" text-anchor="end" class="lbl">ch 1</text><text x="88" y="245" text-anchor="end" class="lbl">ch 2</text>
+<text x="130" y="165" text-anchor="middle" class="num">3</text><text x="130" y="205" text-anchor="middle" class="num">0</text><text x="130" y="245" text-anchor="middle" class="num">7</text>
+<text x="130" y="290" text-anchor="middle" class="small">mean = 10 / 3</text>
+<text x="130" y="310" text-anchor="middle" class="small">= 3.333</text>
+<line class="line" x1="166" y1="200" x2="266" y2="200"/>
+
+<!-- table: columns at x 270 (type 60), 330 (name 200), 530 (formula 230), 760 (out 100), 860 (index 100) -->
+<rect class="th" x="270" y="84" width="690" height="28"/>
+<text x="300" y="103" text-anchor="middle" class="head">type</text>
+<text x="340" y="103" class="head">statistic</text>
+<text x="540" y="103" class="head">computed from 3, 0, 7</text>
+<text x="810" y="103" text-anchor="middle" class="head">out[s4]</text>
+<text x="910" y="103" text-anchor="middle" class="head">index[s4]</text>
+
+<g class="small">
+<rect class="trx" x="270" y="112" width="690" height="30"/><text x="300" y="132" text-anchor="middle">0</text><text x="340" y="132">MAX</text><text x="540" y="132">largest value</text><text x="810" y="132" text-anchor="middle">7</text><text x="910" y="132" text-anchor="middle">2</text>
+<rect class="trx" x="270" y="142" width="690" height="30"/><text x="300" y="162" text-anchor="middle">1</text><text x="340" y="162">MIN</text><text x="540" y="162">smallest value</text><text x="810" y="162" text-anchor="middle">0</text><text x="910" y="162" text-anchor="middle">1</text>
+<rect class="trx" x="270" y="172" width="690" height="30"/><text x="300" y="192" text-anchor="middle">2</text><text x="340" y="192">MAX_ABS</text><text x="540" y="192">largest |x|</text><text x="810" y="192" text-anchor="middle">7</text><text x="910" y="192" text-anchor="middle">2</text>
+<rect class="trx" x="270" y="202" width="690" height="30"/><text x="300" y="222" text-anchor="middle">3</text><text x="340" y="222">MIN_ABS</text><text x="540" y="222">smallest |x|</text><text x="810" y="222" text-anchor="middle">0</text><text x="910" y="222" text-anchor="middle">1</text>
+<rect class="tr" x="270" y="232" width="690" height="30"/><text x="300" y="252" text-anchor="middle">4</text><text x="340" y="252">MEAN</text><text x="540" y="252">(3 + 0 + 7) / 3</text><text x="810" y="252" text-anchor="middle">3.333</text><text x="910" y="252" text-anchor="middle">0</text>
+<rect class="tr" x="270" y="262" width="690" height="30"/><text x="300" y="282" text-anchor="middle">5</text><text x="340" y="282">RMS</text><text x="540" y="282">&#8730;((9 + 0 + 49) / 3)</text><text x="810" y="282" text-anchor="middle">4.397</text><text x="910" y="282" text-anchor="middle">0</text>
+<rect class="tr" x="270" y="292" width="690" height="30"/><text x="300" y="312" text-anchor="middle">6</text><text x="340" y="312">STDDEV</text><text x="540" y="312">&#8730;VARIANCE</text><text x="810" y="312" text-anchor="middle">2.867</text><text x="910" y="312" text-anchor="middle">0</text>
+<rect class="tr" x="270" y="322" width="690" height="30"/><text x="300" y="342" text-anchor="middle">7</text><text x="340" y="342">VARIANCE</text><text x="540" y="342">mean of (x &#8722; 3.333)&#178;</text><text x="810" y="342" text-anchor="middle">8.222</text><text x="910" y="342" text-anchor="middle">0</text>
+<rect class="tr" x="270" y="352" width="690" height="30"/><text x="300" y="372" text-anchor="middle">8</text><text x="340" y="372">AVG_ENERGY</text><text x="540" y="372">(9 + 0 + 49) / 3</text><text x="810" y="372" text-anchor="middle">19.333</text><text x="910" y="372" text-anchor="middle">0</text>
+<rect class="tr" x="270" y="382" width="690" height="30"/><text x="300" y="402" text-anchor="middle">9</text><text x="340" y="402">SUM</text><text x="540" y="402">3 + 0 + 7</text><text x="810" y="402" text-anchor="middle">10</text><text x="910" y="402" text-anchor="middle">0</text>
+<rect class="tr" x="270" y="412" width="690" height="30"/><text x="300" y="432" text-anchor="middle">10</text><text x="340" y="432">SUM_SQUARES</text><text x="540" y="432">9 + 0 + 49</text><text x="810" y="432" text-anchor="middle">58</text><text x="910" y="432" text-anchor="middle">0</text>
+</g>
+<path d="M330,84 V442 M530,84 V442 M760,84 V442 M860,84 V442" stroke="#d1d5db" stroke-width="1"/>
+
+<text x="40" y="478" class="small">Shaded rows also write the channel of the result to the optional index output (ties: the lowest channel); the other statistics write 0 there.</text>
+</svg>

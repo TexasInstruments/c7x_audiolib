@@ -196,6 +196,7 @@ _API_GROUP_ORDER = [
         "AUDIOLIB_blockStatistics",
         "AUDIOLIB_subBlockStatistics",
         "AUDIOLIB_rmsSmoothed",
+        "AUDIOLIB_frameStatistics",
     ]),
     ("Math & Rounding", [
         "AUDIOLIB_ceil",
