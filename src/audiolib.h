@@ -26,6 +26,7 @@
 #include "AUDIOLIB_gain/AUDIOLIB_gain.h"
 #include "AUDIOLIB_gainSmoothing/AUDIOLIB_gainSmoothing.h"
 #include "AUDIOLIB_gainNCh/AUDIOLIB_gainNCh.h"
+#include "AUDIOLIB_gainNChSmoothing/AUDIOLIB_gainNChSmoothing.h"
 #include "AUDIOLIB_gainNChTrim/AUDIOLIB_gainNChTrim.h"
 #include "AUDIOLIB_gainNChTrimSmoothing/AUDIOLIB_gainNChTrimSmoothing.h"
 #include "AUDIOLIB_gainOffset/AUDIOLIB_gainOffset.h"

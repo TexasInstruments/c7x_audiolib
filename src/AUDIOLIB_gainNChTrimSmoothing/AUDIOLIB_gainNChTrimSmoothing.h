@@ -91,11 +91,8 @@ typedef struct {
  *          during the call and are not referenced afterwards, so the caller may reuse them.
  */
 typedef struct {
-   /** @brief Per-channel linear gain applied from now on, numChannels entries. It seeds the
-    *         running gain with the channel at rest and already includes masterGain. Pass
-    *         NULL to keep the running gain, as every later set() from a user interface does. */
-   float *initialGain;
-   /** @brief Per-channel linear trim gain, numChannels entries. */
+   /** @brief Per-channel linear trim gain, numChannels entries. Each channel fades from its
+    *         running gain; to start at a given gain, call set() with it and fadeTime 0. */
    float *trimGain;
    /** @brief Linear master gain, common to all channels. */
    float masterGain;

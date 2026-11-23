@@ -175,6 +175,7 @@ _API_GROUP_ORDER = [
     ("Gain & Level", [
         "AUDIOLIB_gain",
         "AUDIOLIB_gainNCh",
+        "AUDIOLIB_gainNChSmoothing",
         "AUDIOLIB_gainNChTrim",
         "AUDIOLIB_gainNChTrimSmoothing",
         "AUDIOLIB_gainSmoothing",

@@ -101,7 +101,8 @@ AUDIOLIB_STATUS AUDIOLIB_gainSmoothing_set(AUDIOLIB_kernelHandle handle, AUDIOLI
       status = AUDIOLIB_ERR_INVALID_VALUE;
    }
    else if ((pKerSetArgs->fadeType == AUDIOLIB_GAINSMOOTHING_FADE_TYPE_SYMMETRIC) &&
-            ((pKerSetArgs->currentGain <= 0.0f) || (pKerSetArgs->targetGain <= 0.0f))) {
+            ((pKerSetArgs->targetGain <= 0.0f) ||
+             ((pKerSetArgs->fadeTime > 0.0f) && (((AUDIOLIB_gainSmoothing_PrivArgs *) handle)->currentGain <= 0.0f)))) {
       status = AUDIOLIB_ERR_INVALID_VALUE;
    }
    else {
@@ -111,10 +112,12 @@ AUDIOLIB_STATUS AUDIOLIB_gainSmoothing_set(AUDIOLIB_kernelHandle handle, AUDIOLI
    if (status == AUDIOLIB_SUCCESS) {
       AUDIOLIB_gainSmoothing_PrivArgs *pKerPrivArgs = (AUDIOLIB_gainSmoothing_PrivArgs *) handle;
 
-      // Copy arguments and set the start/end gains for the fade.
+      // The fade starts from the running gain; fadeTime 0 applies the target at once.
       memcpy(&pKerPrivArgs->setArgs, pKerSetArgs, sizeof(AUDIOLIB_gainSmoothing_SetArgs));
-      pKerPrivArgs->currentGain = pKerSetArgs->currentGain;
-      pKerPrivArgs->targetGain  = pKerSetArgs->targetGain;
+      pKerPrivArgs->targetGain = pKerSetArgs->targetGain;
+      if (pKerSetArgs->fadeTime <= 0.0f) {
+         pKerPrivArgs->currentGain = pKerSetArgs->targetGain;
+      }
 
       pFxnAUDIOLIB_gainSmoothing_exec rampFuncCi = NULL;
 
@@ -267,6 +270,10 @@ AUDIOLIB_STATUS AUDIOLIB_gainSmoothing_init(AUDIOLIB_kernelHandle               
    else {
       pKerPrivArgs->inSamples = pKerPrivArgs->numCols;
    }
+
+   // Unity gain until set() is called
+   pKerPrivArgs->currentGain = 1.0f;
+   pKerPrivArgs->targetGain  = 1.0f;
 
    if (pKerInitArgs->funcStyle == AUDIOLIB_FUNCTION_OPTIMIZED) {
       status = AUDIOLIB_gainSmoothing_init_ci<float>(handle, pKerInitArgs);
