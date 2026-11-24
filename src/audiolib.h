@@ -36,6 +36,7 @@
 #include "AUDIOLIB_muteNCh/AUDIOLIB_muteNCh.h"
 #include "AUDIOLIB_panning/AUDIOLIB_panning.h"
 #include "AUDIOLIB_nlms/AUDIOLIB_nlms.h"
+#include "AUDIOLIB_pulseGenerator/AUDIOLIB_pulseGenerator.h"
 #include "AUDIOLIB_rmsSmoothed/AUDIOLIB_rmsSmoothed.h"
 #include "AUDIOLIB_round/AUDIOLIB_round.h"
 #include "AUDIOLIB_router/AUDIOLIB_router.h"

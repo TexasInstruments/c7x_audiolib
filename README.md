@@ -89,6 +89,7 @@ reference implementation under `test/AUDIOLIB_idat_gen/AUDIOLIB_<kernel>/` for t
 |--------|-----|-------------|
 | `AUDIOLIB_asrc` | — | Adaptive Sample Rate Converter — A53 and C7™ optimized |
 | `AUDIOLIB_ssrc` | Yes | Sample Rate Converter — MMA accelerated, A53 and C7™ optimized |
+| `AUDIOLIB_pulseGenerator` | — | Generate a periodic rectangular pulse |
 | `AUDIOLIB_sinusoidGenerator` | — | Generate a sinusoidal test tone |
 | `AUDIOLIB_whiteNoiseGenerator` | — | Generate white noise |
 

@@ -223,8 +223,9 @@ _API_GROUP_ORDER = [
         "AUDIOLIB_asrc",
         "AUDIOLIB_downSample",
         "AUDIOLIB_ssrc",
+        "AUDIOLIB_pulseGenerator",
         "AUDIOLIB_sinusoidGenerator",
-        "AUDIOLIB_upSample"
+        "AUDIOLIB_upSample",
         "AUDIOLIB_whiteNoiseGenerator",
     ]),
     ("Lookup & Interpolation", [
