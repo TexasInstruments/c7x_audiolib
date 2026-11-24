@@ -66,6 +66,7 @@ reference implementation under `test/AUDIOLIB_idat_gen/AUDIOLIB_<kernel>/` for t
 | `AUDIOLIB_blockStatistics` | Compute statistics (min, max, RMS) over a block |
 | `AUDIOLIB_subBlockStatistics` | Compute statistics over sub-blocks |
 | `AUDIOLIB_rmsSmoothed` | Smoothed RMS of a multichannel block |
+| `AUDIOLIB_frameStatistics` | One statistic across the channels at every sample time |
 
 ### Effects & Processing
 | Kernel | Description |
