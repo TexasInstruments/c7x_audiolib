@@ -30,7 +30,8 @@ int main(void)
    // handles and struct for call to kernel
    AUDIOLIB_STATUS                      status;
    AUDIOLIB_subBlockStatistics_InitArgs kerInitArgs;
-   AUDIOLIB_subBlockStatistics_SetArgs  kerSetArgs;
+   kerInitArgs.streamMode = AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF; // per-sub-block statistics, no state
+   AUDIOLIB_subBlockStatistics_SetArgs kerSetArgs;
 
    kerSetArgs.funcStyle        = AUDIOLIB_FUNCTION_OPTIMIZED;
    kerSetArgs.statisticsType   = 0;

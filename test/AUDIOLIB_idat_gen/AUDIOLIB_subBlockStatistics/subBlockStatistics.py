@@ -14,6 +14,7 @@ class AUDIOLIB_subBlockStatistics:
         subBlockSize=1,
         statisticsType=0,
         flagPerChanStats=True,
+        streamMode=0,
     ):
         """Initialize the AUDIOLIB_subBlockStatistics class with private members.
 
@@ -26,6 +27,8 @@ class AUDIOLIB_subBlockStatistics:
                 0=max, 1=min, 2=max_abs, 3=mean, 4=rms, 5=std,
                 6=variance, 7=avg_energy, 8=sum, 9=sum_squares
             flagPerChanStats (bool): Whether to compute statistics per channel (True) or across all channels (False)
+            streamMode (int): 0 = one statistic per sub-block of each frame, 1 = one running statistic over all
+                frames passed to exec_stream (subBlockSize equals inputBlockSize)
         """
         self._sampleDataType = sampleDataType
         self._numChannels = numChannels
@@ -33,9 +36,18 @@ class AUDIOLIB_subBlockStatistics:
         self._subBlockSize = subBlockSize
         self._statisticsType = statisticsType
         self._flagPerChanStats = flagPerChanStats
+        self._streamMode = streamMode
 
-        # Map sampleDataType to NumPy dtype
-        self._dtype = np.float32 if sampleDataType == "float" else np.float64
+        # Map sampleDataType to NumPy dtype; TVM passes "float32"/"float64", the generators "float"/"double"
+        dtypes = {
+            "float": np.float32,
+            "float32": np.float32,
+            "double": np.float64,
+            "float64": np.float64,
+        }
+        if str(sampleDataType) not in dtypes:
+            raise ValueError(f"Invalid sampleDataType: {sampleDataType}")
+        self._dtype = dtypes[str(sampleDataType)]
 
     def compute_statistic(self, data):
         """Compute the specified statistic over the data.
@@ -111,3 +123,26 @@ class AUDIOLIB_subBlockStatistics:
                 outputSignal[i] = self.compute_statistic(subblockData)
 
         return outputSignal
+
+    def exec_stream(self, frames):
+        """Running statistic of stream mode after the last of a sequence of frames.
+
+        Args:
+            frames (numpy.ndarray): Frames in call order, shape (numFrames, numChannels * inputBlockSize), each frame
+                planar [ch0_samples, ch1_samples, ...].
+
+        Returns:
+            numpy.ndarray: One value per channel (flagPerChanStats) or one value, computed in float64 over every
+            sample of every frame, as the kernel's running state does.
+        """
+        numFrames = frames.shape[0]
+        samples = frames.reshape(numFrames, self._numChannels, self._inputBlockSize)
+        samples = samples.astype(np.float64)
+        if self._flagPerChanStats:
+            values = [
+                self.compute_statistic(samples[:, ch, :].ravel())
+                for ch in range(self._numChannels)
+            ]
+        else:
+            values = [self.compute_statistic(samples.ravel())]
+        return np.array(values, dtype=np.float64).astype(self._dtype)

@@ -21,6 +21,9 @@ typedef struct {
    uint32_t numChannels;
    uint32_t statisticsType;
    bool     flagPerChanStats; // True if per channel statistics, False if overall statistics
+   uint8_t  streamMode;       // AUDIOLIB_SUBBLOCKSTATISTICS_STREAM_OFF / _ON
+   uint32_t numFrames;        // exec calls per test; stream-mode staticIn holds the frames back to back
+   double   relTolerance;     // 0: the default comparison; > 0: relative error bound, no absolute slack
    uint32_t strideIn;
    uint32_t strideOut;
    uint32_t dataType;
