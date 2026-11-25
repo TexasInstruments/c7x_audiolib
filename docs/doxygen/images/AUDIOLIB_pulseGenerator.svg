@@ -1,0 +1,143 @@
+<svg viewBox="0 0 900 600" width="720" height="480" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- Opaque light background so the figure is readable on any editor/browser theme -->
+  <rect x="0" y="0" width="900" height="600" fill="#FFFFFF"/>
+
+  <!-- ============================= Title ============================= -->
+  <text x="450" y="30" text-anchor="middle" font-size="19" fill="#1A1A1A" font-weight="bold">pulseGenerator &#8212; a periodic rectangular pulse from a sample counter</text>
+  <text x="450" y="52" text-anchor="middle" font-size="12.5" fill="#555">y[n] = 1.0 while c[n] &lt; N<tspan baseline-shift="sub" font-size="75%">on</tspan>, else 0.0. The counter c[n] wraps to 0 at N<tspan baseline-shift="sub" font-size="75%">p</tspan> and carries over to the next exec() call. Example: N<tspan baseline-shift="sub" font-size="75%">p</tspan> = 6, N<tspan baseline-shift="sub" font-size="75%">on</tspan> = 2.</text>
+
+  <!-- ============================= Legend ============================= -->
+  <rect x="175" y="68" width="16" height="14" rx="3" fill="#E6F3FF" stroke="#2196F3" stroke-width="1.6"/>
+  <text x="197" y="80" text-anchor="start" font-size="12" fill="#333">1.0 (c[n] &lt; N<tspan baseline-shift="sub" font-size="75%">on</tspan>)</text>
+  <rect x="330" y="68" width="16" height="14" rx="3" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.6"/>
+  <text x="352" y="80" text-anchor="start" font-size="12" fill="#333">0.0 (rest of the period)</text>
+  <rect x="510" y="68" width="16" height="14" rx="3" fill="#EEEEEE" stroke="#9E9E9E" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <text x="532" y="80" text-anchor="start" font-size="12" fill="#333">0.0 idle (isOn = 0, counter held at 0)</text>
+
+  <!-- ============ Panel A: isOn = 1, two exec() calls of 8 samples ============ -->
+  <text x="60" y="112" text-anchor="start" font-size="14" fill="#333" font-weight="bold">isOn = 1: the pulse repeats every N<tspan baseline-shift="sub" font-size="75%">p</tspan> samples, across exec() calls</text>
+  <polyline fill="none" stroke="#2196F3" stroke-width="2.5" points="128,178 174,178 174,178 220,178 220,214 266,214 266,214 312,214 312,214 358,214 358,214 404,214 404,178 450,178 450,178 496,178 496,214 542,214 542,214 588,214 588,214 634,214 634,214 680,214 680,178 726,178 726,178 772,178 772,214 818,214 818,214 864,214"/>
+  <text x="114" y="182" text-anchor="end" font-size="11" fill="#555">1.0</text>
+  <text x="114" y="218" text-anchor="end" font-size="11" fill="#555">0.0</text>
+  <text x="114" y="262" text-anchor="end" font-size="12" fill="#333" font-weight="bold">y[n]</text>
+  <text x="114" y="300" text-anchor="end" font-size="12" fill="#333" font-weight="bold">c[n]</text>
+  <rect x="130" y="238" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="151" y="263" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="151" y="300" text-anchor="middle" font-size="12" fill="#333">0</text>
+  <rect x="176" y="238" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="197" y="263" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="197" y="300" text-anchor="middle" font-size="12" fill="#333">1</text>
+  <rect x="222" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="243" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="243" y="300" text-anchor="middle" font-size="12" fill="#333">2</text>
+  <rect x="268" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="289" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="289" y="300" text-anchor="middle" font-size="12" fill="#333">3</text>
+  <rect x="314" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="335" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="335" y="300" text-anchor="middle" font-size="12" fill="#333">4</text>
+  <rect x="360" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="381" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="381" y="300" text-anchor="middle" font-size="12" fill="#333">5</text>
+  <rect x="406" y="238" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="427" y="263" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="427" y="300" text-anchor="middle" font-size="12" fill="#333">0</text>
+  <rect x="452" y="238" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="473" y="263" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="473" y="300" text-anchor="middle" font-size="12" fill="#333">1</text>
+  <rect x="498" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="519" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="519" y="300" text-anchor="middle" font-size="12" fill="#333">2</text>
+  <rect x="544" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="565" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="565" y="300" text-anchor="middle" font-size="12" fill="#333">3</text>
+  <rect x="590" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="611" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="611" y="300" text-anchor="middle" font-size="12" fill="#333">4</text>
+  <rect x="636" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="657" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="657" y="300" text-anchor="middle" font-size="12" fill="#333">5</text>
+  <rect x="682" y="238" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="703" y="263" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="703" y="300" text-anchor="middle" font-size="12" fill="#333">0</text>
+  <rect x="728" y="238" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="749" y="263" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="749" y="300" text-anchor="middle" font-size="12" fill="#333">1</text>
+  <rect x="774" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="795" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="795" y="300" text-anchor="middle" font-size="12" fill="#333">2</text>
+  <rect x="820" y="238" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="841" y="263" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="841" y="300" text-anchor="middle" font-size="12" fill="#333">3</text>
+  <path d="M130,314 V322 H494 V314" fill="none" stroke="#777" stroke-width="1.5"/>
+  <text x="312" y="340" text-anchor="middle" font-size="12" fill="#333">exec() call 1</text>
+  <path d="M498,314 V322 H862 V314" fill="none" stroke="#777" stroke-width="1.5"/>
+  <text x="680" y="340" text-anchor="middle" font-size="12" fill="#333">exec() call 2 starts at c = 2</text>
+  <line x1="496" y1="126" x2="496" y2="322" stroke="#777" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path d="M130,170 V164 H218 V170" fill="none" stroke="#4CAF50" stroke-width="1.6"/>
+  <text x="174" y="158" text-anchor="middle" font-size="12" fill="#4CAF50" font-weight="bold">N<tspan baseline-shift="sub" font-size="75%">on</tspan> = 2</text>
+  <path d="M130,144 V138 H402 V144" fill="none" stroke="#E65100" stroke-width="1.6"/>
+  <text x="266" y="132" text-anchor="middle" font-size="12" fill="#E65100" font-weight="bold">N<tspan baseline-shift="sub" font-size="75%">p</tspan> = 6</text>
+
+  <!-- ====== Panel B: isOn = 0 finishes the period, then isOn = 1 restarts it ====== -->
+  <text x="60" y="372" text-anchor="start" font-size="14" fill="#333" font-weight="bold">isOn = 0 finishes the current period and holds the counter at 0; isOn = 1 starts a new period</text>
+  <polyline fill="none" stroke="#2196F3" stroke-width="2.5" points="128,402 174,402 174,438 220,438 220,438 266,438 266,438 312,438 312,438 358,438 358,438 404,438 404,438 450,438 450,438 496,438 496,402 542,402 542,402 588,402 588,438 634,438 634,438 680,438 680,438 726,438 726,438 772,438 772,402 818,402 818,402 864,402"/>
+  <text x="114" y="406" text-anchor="end" font-size="11" fill="#555">1.0</text>
+  <text x="114" y="442" text-anchor="end" font-size="11" fill="#555">0.0</text>
+  <text x="114" y="486" text-anchor="end" font-size="12" fill="#333" font-weight="bold">y[n]</text>
+  <text x="114" y="524" text-anchor="end" font-size="12" fill="#333" font-weight="bold">c[n]</text>
+  <rect x="130" y="462" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="151" y="487" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="151" y="524" text-anchor="middle" font-size="12" fill="#333">1</text>
+  <rect x="176" y="462" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="197" y="487" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="197" y="524" text-anchor="middle" font-size="12" fill="#333">2</text>
+  <rect x="222" y="462" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="243" y="487" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="243" y="524" text-anchor="middle" font-size="12" fill="#333">3</text>
+  <rect x="268" y="462" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="289" y="487" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="289" y="524" text-anchor="middle" font-size="12" fill="#333">4</text>
+  <rect x="314" y="462" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="335" y="487" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="335" y="524" text-anchor="middle" font-size="12" fill="#333">5</text>
+  <rect x="360" y="462" width="42" height="40" rx="5" fill="#EEEEEE" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="381" y="487" text-anchor="middle" font-size="12" fill="#888">0.0</text>
+  <text x="381" y="524" text-anchor="middle" font-size="12" fill="#888" font-style="italic">0</text>
+  <rect x="406" y="462" width="42" height="40" rx="5" fill="#EEEEEE" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="427" y="487" text-anchor="middle" font-size="12" fill="#888">0.0</text>
+  <text x="427" y="524" text-anchor="middle" font-size="12" fill="#888" font-style="italic">0</text>
+  <rect x="452" y="462" width="42" height="40" rx="5" fill="#EEEEEE" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="473" y="487" text-anchor="middle" font-size="12" fill="#888">0.0</text>
+  <text x="473" y="524" text-anchor="middle" font-size="12" fill="#888" font-style="italic">0</text>
+  <rect x="498" y="462" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="519" y="487" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="519" y="524" text-anchor="middle" font-size="12" fill="#333">0</text>
+  <rect x="544" y="462" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="565" y="487" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="565" y="524" text-anchor="middle" font-size="12" fill="#333">1</text>
+  <rect x="590" y="462" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="611" y="487" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="611" y="524" text-anchor="middle" font-size="12" fill="#333">2</text>
+  <rect x="636" y="462" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="657" y="487" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="657" y="524" text-anchor="middle" font-size="12" fill="#333">3</text>
+  <rect x="682" y="462" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="703" y="487" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="703" y="524" text-anchor="middle" font-size="12" fill="#333">4</text>
+  <rect x="728" y="462" width="42" height="40" rx="5" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1.5"/>
+  <text x="749" y="487" text-anchor="middle" font-size="12" fill="#757575">0.0</text>
+  <text x="749" y="524" text-anchor="middle" font-size="12" fill="#333">5</text>
+  <rect x="774" y="462" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="795" y="487" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="795" y="524" text-anchor="middle" font-size="12" fill="#333">0</text>
+  <rect x="820" y="462" width="42" height="40" rx="5" fill="#E6F3FF" stroke="#2196F3" stroke-width="2"/>
+  <text x="841" y="487" text-anchor="middle" font-size="12" fill="#1A1A1A">1.0</text>
+  <text x="841" y="524" text-anchor="middle" font-size="12" fill="#333">1</text>
+  <path d="M130,538 V546 H494 V538" fill="none" stroke="#777" stroke-width="1.5"/>
+  <text x="312" y="564" text-anchor="middle" font-size="12" fill="#333">exec() after set(isOn = 0), counter at 1</text>
+  <path d="M498,538 V546 H862 V538" fill="none" stroke="#777" stroke-width="1.5"/>
+  <text x="680" y="564" text-anchor="middle" font-size="12" fill="#333">exec() after set(isOn = 1)</text>
+  <line x1="496" y1="386" x2="496" y2="546" stroke="#777" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="427" y="428" text-anchor="middle" font-size="12" fill="#888" font-style="italic">idle</text>
+</svg>
