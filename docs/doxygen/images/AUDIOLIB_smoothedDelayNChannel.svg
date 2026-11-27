@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1080" viewBox="0 0 1200 1080">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+<path d="M0,0 L9,3 L0,6 Z" fill="#4b5563"/>
+</marker>
+<style>
+text{font-family:Arial,sans-serif;fill:#1f2937}
+.title{font-size:28px;font-weight:bold}
+.sub{font-size:15px}
+.head{font-size:18px;font-weight:bold}
+.small{font-size:14px}
+.note{font-size:13px;fill:#4b5563}
+.op{font-size:22px;font-weight:bold}
+.box{fill:#eef6ff;stroke:#2563eb;stroke-width:2;rx:10}
+.panel{fill:none;stroke:#d1d5db;stroke-width:1.5;rx:12}
+.node{fill:#ffffff;stroke:#2563eb;stroke-width:2}
+.line{stroke:#4b5563;stroke-width:2;fill:none;marker-end:url(#arrow)}
+.wire{stroke:#4b5563;stroke-width:2;fill:none}
+.axis{stroke:#333;stroke-width:2}
+.grid{stroke:#d1d5db;stroke-width:1}
+.mark{stroke:#888;stroke-width:2;stroke-dasharray:8 5}
+.old{fill:none;stroke:#2563eb;stroke-width:4}
+.new{fill:none;stroke:#16a34a;stroke-width:4}
+.hist{fill:#dbeafe;stroke:#2563eb;stroke-width:2}
+.frame{fill:#dcfce7;stroke:#16a34a;stroke-width:2}
+</style>
+</defs>
+
+<!-- Title -->
+<text x="600" y="45" text-anchor="middle" class="title">AUDIOLIB_smoothedDelayNChannel</text>
+<text x="600" y="72" text-anchor="middle" class="sub">A whole-sample delay per channel; a delay change cross-fades from the old tap to the new tap instead of jumping (no click).</text>
+
+<!-- ============ 1. Signal path ============ -->
+<rect class="panel" x="20" y="95" width="1160" height="380"/>
+<text class="head" x="40" y="122">1. Signal path of one channel (the weight w[n] is shared by all channels)</text>
+
+<!-- input -->
+<rect class="box" x="40" y="175" width="140" height="55"/>
+<text class="head" x="110" y="208" text-anchor="middle">x<tspan baseline-shift="sub" font-size="12">ch</tspan>[n]</text>
+<text class="note" x="110" y="248" text-anchor="middle">input frame (N)</text>
+<line class="line" x1="180" y1="202" x2="238" y2="202"/>
+
+<!-- delay line -->
+<rect class="box" x="240" y="150" width="260" height="105"/>
+<text class="head" x="370" y="178" text-anchor="middle">Delay line (pDelay row)</text>
+<text class="small" x="370" y="203" text-anchor="middle">last maxDelay samples (history)</text>
+<text class="small" x="370" y="222" text-anchor="middle">+ the current frame</text>
+<text class="small" x="370" y="241" text-anchor="middle">0 ≤ D ≤ maxDelay</text>
+
+<line class="line" x1="500" y1="175" x2="578" y2="157"/>
+<line class="line" x1="500" y1="232" x2="578" y2="253"/>
+
+<!-- taps -->
+<text class="note" x="670" y="198" text-anchor="middle">new tap (target delay)</text>
+<rect class="box" x="580" y="130" width="180" height="50"/>
+<text class="head" x="670" y="161" text-anchor="middle">x[n − D<tspan baseline-shift="sub" font-size="12">new</tspan>]</text>
+
+<text class="note" x="670" y="300" text-anchor="middle">old tap (delay before set())</text>
+<rect class="box" x="580" y="230" width="180" height="50"/>
+<text class="head" x="670" y="261" text-anchor="middle">x[n − D<tspan baseline-shift="sub" font-size="12">old</tspan>]</text>
+
+<!-- new tap to adder, with branch down to the subtractor -->
+<line class="line" x1="760" y1="155" x2="1008" y2="155"/>
+<circle cx="850" cy="155" r="4" fill="#4b5563"/>
+<line class="line" x1="850" y1="155" x2="850" y2="233"/>
+<text class="op" x="858" y="225">−</text>
+
+<!-- old tap to subtractor -->
+<line class="line" x1="760" y1="255" x2="828" y2="255"/>
+<circle class="node" cx="850" cy="255" r="20"/>
+<text class="op" x="850" y="262" text-anchor="middle">+</text>
+
+<!-- subtractor to multiplier -->
+<line class="line" x1="870" y1="255" x2="918" y2="255"/>
+<text class="note" x="894" y="290" text-anchor="middle">old − new</text>
+<circle class="node" cx="940" cy="255" r="20"/>
+<text class="op" x="940" y="263" text-anchor="middle">×</text>
+
+<!-- multiplier to adder -->
+<path class="line" d="M960,255 L1030,255 L1030,177"/>
+<circle class="node" cx="1030" cy="155" r="20"/>
+<text class="op" x="1030" y="162" text-anchor="middle">+</text>
+
+<!-- output -->
+<line class="line" x1="1050" y1="155" x2="1073" y2="155"/>
+<rect class="box" x="1075" y="130" width="95" height="50"/>
+<text class="head" x="1122" y="161" text-anchor="middle">y<tspan baseline-shift="sub" font-size="12">ch</tspan>[n]</text>
+
+<!-- set() and weight generator -->
+<rect class="box" x="240" y="320" width="260" height="104"/>
+<text class="head" x="370" y="344" text-anchor="middle">set(delay[], smoothingTime)</text>
+<text class="small" x="370" y="374" text-anchor="middle">target per channel → D<tspan baseline-shift="sub" font-size="10">new</tspan></text>
+<text class="small" x="370" y="400" text-anchor="middle">starts the fade: w = 1</text>
+<line class="line" x1="500" y1="370" x2="578" y2="370"/>
+
+<rect class="box" x="580" y="320" width="300" height="104"/>
+<text class="head" x="730" y="344" text-anchor="middle">Shared weight w[n]</text>
+<text class="small" x="730" y="369" text-anchor="middle">w[n] = w[n−1] · (1 − k),  w[−1] = 1</text>
+<text class="small" x="730" y="390" text-anchor="middle">k = 1 − exp( −1 / (fs · τ / 1000) )</text>
+<text class="small" x="730" y="411" text-anchor="middle">τ = smoothingTime (ms), fs = samplingRate</text>
+<path class="line" d="M880,370 L940,370 L940,277"/>
+
+<!-- equations -->
+<text class="small" x="40" y="449">Fading:  y[n] = x[n − D<tspan baseline-shift="sub" font-size="10">new</tspan>] + w[n] · ( x[n − D<tspan baseline-shift="sub" font-size="10">old</tspan>] − x[n − D<tspan baseline-shift="sub" font-size="10">new</tspan>] )</text>
+<text class="small" x="40" y="468">Steady (fade done, or smoothingTime = 0):  y[n] = x[n − D].  A channel whose delay did not change reads the same tap twice and passes unchanged.</text>
+
+<!-- ============ 2. Cross-fade over frames ============ -->
+<rect class="panel" x="20" y="490" width="1160" height="315"/>
+<text class="head" x="40" y="517">2. Cross-fade over frames (decisions at frame boundaries)</text>
+
+<!-- legend -->
+<line class="old" x1="700" y1="512" x2="740" y2="512"/>
+<text class="small" x="748" y="517">old tap weight w[n]</text>
+<line class="new" x1="900" y1="512" x2="940" y2="512"/>
+<text class="small" x="948" y="517">new tap weight 1 − w[n]</text>
+
+<!-- frame grid -->
+<line class="grid" x1="100" y1="550" x2="100" y2="726"/>
+<line class="grid" x1="200" y1="550" x2="200" y2="726"/>
+<line class="grid" x1="300" y1="550" x2="300" y2="726"/>
+<line class="grid" x1="400" y1="550" x2="400" y2="726"/>
+<line class="grid" x1="500" y1="550" x2="500" y2="726"/>
+<line class="grid" x1="600" y1="550" x2="600" y2="726"/>
+<line class="grid" x1="700" y1="550" x2="700" y2="726"/>
+<line class="grid" x1="800" y1="550" x2="800" y2="726"/>
+<line class="grid" x1="900" y1="550" x2="900" y2="726"/>
+<line class="grid" x1="1000" y1="550" x2="1000" y2="726"/>
+<line class="grid" x1="1100" y1="550" x2="1100" y2="726"/>
+
+<!-- axes -->
+<line class="axis" x1="100" y1="726" x2="1110" y2="726"/>
+<line class="axis" x1="100" y1="550" x2="100" y2="726"/>
+<text class="small" x="88" y="565" text-anchor="end">1</text>
+<text class="small" x="88" y="731" text-anchor="end">0</text>
+
+<text class="note" x="150" y="750" text-anchor="middle">exec 0</text>
+<text class="note" x="250" y="750" text-anchor="middle">exec 1</text>
+<text class="note" x="350" y="750" text-anchor="middle">exec 2</text>
+<text class="note" x="450" y="750" text-anchor="middle">exec 3</text>
+<text class="note" x="550" y="750" text-anchor="middle">…</text>
+<text class="note" x="650" y="750" text-anchor="middle">…</text>
+<text class="note" x="750" y="750" text-anchor="middle">…</text>
+<text class="note" x="850" y="750" text-anchor="middle">last fade frame</text>
+<text class="note" x="950" y="750" text-anchor="middle">steady</text>
+<text class="note" x="1050" y="750" text-anchor="middle">steady</text>
+
+<!-- curves: old weight 1 then exponential decay, new weight the complement -->
+<polyline class="old" points="100,560 300,560 350,632.7 400,671.6 450,694 500,706.8 550,714.2 600,718.4 650,720.8 700,722.1 750,723 800,723.4 850,723.7 900,723.9 1100,724"/>
+<polyline class="new" points="100,724 300,724 350,651.3 400,612.4 450,590 500,577.2 550,569.8 600,565.6 650,563.2 700,561.9 750,561 800,560.6 850,560.3 900,560.1 1100,560"/>
+
+<!-- markers -->
+<line class="mark" x1="300" y1="540" x2="300" y2="726"/>
+<text class="small" x="292" y="620" text-anchor="end">set() → fade starts</text>
+<text class="small" x="292" y="638" text-anchor="end">at the next frame</text>
+<line class="mark" x1="900" y1="540" x2="900" y2="726"/>
+<text class="small" x="908" y="640">w ≤ 1e-5 at the frame end</text>
+<text class="small" x="908" y="658">→ fade done, D<tspan baseline-shift="sub" font-size="10">old</tspan> = D<tspan baseline-shift="sub" font-size="10">new</tspan></text>
+
+<text class="note" x="40" y="778">Schematic, not to scale. Every channel uses the same w[n]; the fade ends at the end of the first frame in which w falls to AUDIOLIB_SMOOTHEDDELAYNCHANNEL_FADE_DONE_THRESHOLD.</text>
+<text class="note" x="40" y="796">With τ = 500 ms at 48 kHz the fade lasts about 270 frames of 1024 samples. A set() during a fade starts its own fade at the next frame; smoothingTime = 0 switches at the next frame.</text>
+
+<!-- ============ 3. Delay buffer modes ============ -->
+<rect class="panel" x="20" y="820" width="1160" height="245"/>
+<text class="head" x="40" y="847">3. Delay buffer pDelay: one row per channel, owned by the caller, zeroed before the first exec()</text>
+
+<!-- linear -->
+<text class="head" x="40" y="880">MODE_LINEAR (0)</text>
+<rect class="hist" x="40" y="895" width="300" height="42"/>
+<text class="small" x="190" y="921" text-anchor="middle">history (maxDelay)</text>
+<rect class="frame" x="340" y="895" width="220" height="42"/>
+<text class="small" x="450" y="921" text-anchor="middle">frame (N)</text>
+<path class="line" d="M500,940 C500,972 140,972 140,942"/>
+<text class="note" x="320" y="984" text-anchor="middle">end of exec(): the newest maxDelay samples shift to the front</text>
+<text class="small" x="40" y="1012">row stride L ≥ maxDelay + N</text>
+<text class="small" x="40" y="1032">shift ≈ numChannels · maxDelay copies per frame → suits short delays</text>
+<text class="small" x="40" y="1052">steady planar frames copy history + pIn straight to pOut</text>
+
+<!-- circular -->
+<text class="head" x="620" y="880">MODE_CIRCULAR (1)</text>
+<rect class="hist" x="620" y="895" width="540" height="42"/>
+<rect class="frame" x="800" y="895" width="180" height="42"/>
+<text class="small" x="710" y="921" text-anchor="middle">history</text>
+<text class="small" x="890" y="921" text-anchor="middle">frame at writeIdx</text>
+<text class="small" x="1070" y="921" text-anchor="middle">history</text>
+<path class="line" d="M1150,940 C1150,975 630,975 630,942"/>
+<text class="note" x="890" y="984" text-anchor="middle">writeIdx advances by N every exec() and wraps (SE circular addressing)</text>
+<text class="small" x="620" y="1012">ring L = power of two ≥ max(128, maxDelay + N)</text>
+<text class="small" x="620" y="1032">pDelay aligned to stride_y bytes (TI_memalign)</text>
+<text class="small" x="620" y="1052">nothing is shifted → suits long delays</text>
+</svg>
