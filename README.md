@@ -83,6 +83,7 @@ reference implementation under `test/AUDIOLIB_idat_gen/AUDIOLIB_<kernel>/` for t
 |--------|-------------|
 | `AUDIOLIB_router` | Route audio channels to configurable outputs |
 | `AUDIOLIB_inputAggregator` | Aggregate multiple input streams into one |
+| `AUDIOLIB_overwriteControl` | Copy channels, overwriting selected channels with a constant value |
 
 ### Sample Rate & Synthesis
 | Kernel | MMA | Description |
