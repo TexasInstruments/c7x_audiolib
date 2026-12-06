@@ -82,6 +82,22 @@
 #include "test_data/staticRefCase20.h"
 #endif
 
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 21))
+#include "test_data/staticRefCase21.h"
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 22))
+#include "test_data/staticRefCase22.h"
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 23))
+#include "test_data/staticRefCase23.h"
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 24))
+#include "test_data/staticRefCase24.h"
+#endif
+
 static AUDIOLIB_tableInterpolate_testParams_t testParams[] = {
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 1))
     {
@@ -422,6 +438,78 @@ static AUDIOLIB_tableInterpolate_testParams_t testParams[] = {
         AUDIOLIB_TEST_OUTPUT_MSMC, // Output data location
         1,                         // number of reps.
         20,                        // test ID
+    },
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 21))
+    {
+        STATIC,                    // Test Pattern
+        staticRefIn0Case21,        // in0
+        staticRefIn1Case21,        // in1
+        staticRefOutCase21,        // out
+        AUDIOLIB_FLOAT32,          // Sample Data Type
+        1000,                      // Samples per channel
+        300,                       // Number of Channels
+        0,                         // minVal
+        16,                        // maxVal
+        256,                       // tableInterpolateSize
+        AUDIOLIB_TEST_OUTPUT_MSMC, // Output data location
+        1,                         // number of reps.
+        21,                        // test ID
+    },
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 22))
+    {
+        STATIC,                    // Test Pattern
+        staticRefIn0Case22,        // in0
+        staticRefIn1Case22,        // in1
+        staticRefOutCase22,        // out
+        AUDIOLIB_FLOAT32,          // Sample Data Type
+        1025,                      // Samples per channel
+        300,                       // Number of Channels
+        -4.5,                      // minVal
+        20,                        // maxVal
+        256,                       // tableInterpolateSize
+        AUDIOLIB_TEST_OUTPUT_MSMC, // Output data location
+        1,                         // number of reps.
+        22,                        // test ID
+    },
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 23))
+    {
+        STATIC,                    // Test Pattern
+        staticRefIn0Case23,        // in0
+        staticRefIn1Case23,        // in1
+        staticRefOutCase23,        // out
+        AUDIOLIB_FLOAT32,          // Sample Data Type
+        17,                        // Samples per channel
+        257,                       // Number of Channels
+        0,                         // minVal
+        1,                         // maxVal
+        256,                       // tableInterpolateSize
+        AUDIOLIB_TEST_OUTPUT_MSMC, // Output data location
+        1,                         // number of reps.
+        23,                        // test ID
+    },
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 24))
+    {
+        STATIC,                    // Test Pattern
+        staticRefIn0Case24,        // in0
+        staticRefIn1Case24,        // in1
+        staticRefOutCase24,        // out
+        AUDIOLIB_FLOAT32,          // Sample Data Type
+        7,                         // Samples per channel
+        512,                       // Number of Channels
+        -1,                        // minVal
+        8,                         // maxVal
+        256,                       // tableInterpolateSize
+        AUDIOLIB_TEST_OUTPUT_MSMC, // Output data location
+        1,                         // number of reps.
+        24,                        // test ID
     },
 #endif
 

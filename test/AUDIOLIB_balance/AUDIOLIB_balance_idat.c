@@ -58,6 +58,10 @@
 #include "test_data/staticRefCase13.h"
 #endif
 
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 14))
+#include "test_data/staticRefCase14.h"
+#endif
+
 static AUDIOLIB_balance_testParams_t testParams[] = {
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 1))
     {
@@ -342,6 +346,28 @@ static AUDIOLIB_balance_testParams_t testParams[] = {
         1,                                                                                  // number of reps.
         13,                                                                                 // test ID
         4,                                                                                  // numExecReps
+    },
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 14))
+    {
+        STATIC,                                                                             // Test Pattern
+        staticRefInLeftCase14,                                                              // staticInLeft
+        staticRefOutLeftCase14,                                                             // staticOutLeft
+        staticRefInRightCase14,                                                             // staticInRight
+        staticRefOutRightCase14,                                                            // staticOutRight
+        AUDIOLIB_FLOAT32,                                                                   // Sample Data Type
+        256,                                                                                // Samples per channel
+        2,                                                                                  // Number of Channels
+        1.0,                                                                                // Balance
+        48000,                                                                              // Sampling Rate
+        100.0,                                                                              // Smoothing Time
+        AUDIOLIB_CALC_STRIDE(256 * sizeof(AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideInElements
+        AUDIOLIB_CALC_STRIDE(256 * sizeof(AUDIOLIB_FLOAT32), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOutElements
+        AUDIOLIB_TEST_OUTPUT_MSMC,                                                          // Output data location
+        1,                                                                                  // number of reps.
+        14,                                                                                 // test ID
+        3,                                                                                  // numExecReps
     },
 #endif
 

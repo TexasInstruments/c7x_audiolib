@@ -122,6 +122,14 @@
 #include "test_data/staticRefCase29.h"
 #endif
 
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 30))
+#include "test_data/staticRefCase30.h"
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 31))
+#include "test_data/staticRefCase31.h"
+#endif
+
 static AUDIOLIB_router_testParams_t testParams[] = {
 #if (defined(ALL_TEST_CASES) || (TEST_CASE == 1))
     {
@@ -671,6 +679,44 @@ static AUDIOLIB_router_testParams_t testParams[] = {
         AUDIOLIB_TEST_OUTPUT_MSMC,                                                // Output data location
         1,                                                                        // number of reps.
         29,                                                                       // test ID
+    },
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 30))
+    {
+        STATIC,                                                                 // Test pattern
+        staticRefIn0Case30,                                                     // Input buffer
+        staticRefIn1Case30,                                                     // output channel
+        staticRefOutCase30,                                                     // Output buffer
+        4,                                                                      // inChannels
+        4,                                                                      // inSamples
+        1,                                                                      // isInterleave
+        6,                                                                      // outChannels
+        AUDIOLIB_CALC_STRIDE(16 * sizeof(float), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideIn0
+        AUDIOLIB_CALC_STRIDE(16 * sizeof(float), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOut
+        AUDIOLIB_FLOAT32,                                                       // precision
+        AUDIOLIB_TEST_OUTPUT_MSMC,                                              // Output data location
+        1,                                                                      // number of reps.
+        30,                                                                     // test ID
+    },
+#endif
+
+#if (defined(ALL_TEST_CASES) || (TEST_CASE == 31))
+    {
+        STATIC,                                                                  // Test pattern
+        staticRefIn0Case31,                                                      // Input buffer
+        staticRefIn1Case31,                                                      // output channel
+        staticRefOutCase31,                                                      // Output buffer
+        4,                                                                       // inChannels
+        4,                                                                       // inSamples
+        1,                                                                       // isInterleave
+        4,                                                                       // outChannels
+        AUDIOLIB_CALC_STRIDE(16 * sizeof(double), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideIn0
+        AUDIOLIB_CALC_STRIDE(16 * sizeof(double), AUDIOLIB_ALIGN_SHIFT_64BYTES), // strideOut
+        AUDIOLIB_FLOAT64,                                                        // precision
+        AUDIOLIB_TEST_OUTPUT_MSMC,                                               // Output data location
+        1,                                                                       // number of reps.
+        31,                                                                      // test ID
     },
 #endif
 
