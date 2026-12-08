@@ -82,6 +82,7 @@ reference implementation under `test/AUDIOLIB_idat_gen/AUDIOLIB_<kernel>/` for t
 | Kernel | Description |
 |--------|-------------|
 | `AUDIOLIB_router` | Route audio channels to configurable outputs |
+| `AUDIOLIB_effectBlend` | Smoothed wet/dry mix of two multichannel buffers (constant-amplitude or constant-energy) |
 | `AUDIOLIB_inputAggregator` | Aggregate multiple input streams into one |
 | `AUDIOLIB_overwriteControl` | Copy channels, overwriting selected channels with a constant value |
 
