@@ -45,6 +45,7 @@
 #include "AUDIOLIB_router/AUDIOLIB_router.h"
 #include "AUDIOLIB_sinusoidGenerator/AUDIOLIB_sinusoidGenerator.h"
 #include "AUDIOLIB_smoothedDelayNChannel/AUDIOLIB_smoothedDelayNChannel.h"
+#include "AUDIOLIB_smoothedDelayMixer/AUDIOLIB_smoothedDelayMixer.h"
 #include "AUDIOLIB_softClip/AUDIOLIB_softClip.h"
 #include "AUDIOLIB_split/AUDIOLIB_split.h"
 #include "AUDIOLIB_ssrc/AUDIOLIB_ssrc.h"
