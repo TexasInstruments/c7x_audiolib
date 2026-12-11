@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1030" viewBox="0 0 1200 1030">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+<path d="M0,0 L9,3 L0,6 Z" fill="#4b5563"/>
+</marker>
+<marker id="arrowGain" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+<path d="M0,0 L9,3 L0,6 Z" fill="#c2410c"/>
+</marker>
+<style>
+text{font-family:Arial,sans-serif;fill:#1f2937}
+.title{font-size:28px;font-weight:bold}
+.sub{font-size:15px}
+.head{font-size:18px;font-weight:bold}
+.small{font-size:14px}
+.note{font-size:13px;fill:#4b5563}
+.op{font-size:26px;font-weight:bold}
+.bg{fill:#ffffff}
+.panel{fill:none;stroke:#d1d5db;stroke-width:1.5}
+.box{fill:#eef6ff;stroke:#2563eb;stroke-width:2}
+.gainBox{fill:#fff7ed;stroke:#c2410c;stroke-width:2}
+.node{fill:#ffffff;stroke:#2563eb;stroke-width:2}
+.line{stroke:#4b5563;stroke-width:2;fill:none;marker-end:url(#arrow)}
+.gainLine{stroke:#c2410c;stroke-width:2;fill:none;marker-end:url(#arrowGain)}
+.gainBack{stroke:#c2410c;stroke-width:2;fill:none;stroke-dasharray:7 5;marker-end:url(#arrowGain)}
+.axis{stroke:#333333;stroke-width:2}
+.grid{stroke:#d1d5db;stroke-width:1}
+.mark{stroke:#888888;stroke-width:2;stroke-dasharray:8 5}
+.hist{fill:#dbeafe;stroke:#2563eb;stroke-width:2}
+.frame{fill:#dcfce7;stroke:#16a34a;stroke-width:2}
+.spare{fill:#f3f4f6;stroke:#9ca3af;stroke-width:2}
+.read{fill:none;stroke:#1f2937;stroke-width:2.5;stroke-dasharray:6 4}
+.ramp{fill:none;stroke:#c2410c;stroke-width:3}
+.dot{fill:#c2410c}
+.start{fill:#ffffff;stroke:#c2410c;stroke-width:2.5}
+</style>
+</defs>
+
+<rect class="bg" x="0" y="0" width="1200" height="1030"/>
+
+<!-- Title -->
+<text x="600" y="45" text-anchor="middle" class="title">AUDIOLIB_delayNChannelGain</text>
+<text x="600" y="72" text-anchor="middle" class="sub">Each channel is delayed by its own whole number of samples, then multiplied by a gain that ramps linearly across the frame.</text>
+
+<!-- ============ 1. Signal path ============ -->
+<rect class="panel" x="20" y="95" width="1160" height="345" rx="12"/>
+<text class="head" x="40" y="122">1. Signal path of one channel ch (every channel has its own delay D and gains)</text>
+
+<!-- input -->
+<rect class="box" x="40" y="190" width="130" height="56" rx="10"/>
+<text class="head" x="105" y="224" text-anchor="middle">x<tspan baseline-shift="sub" font-size="12">ch</tspan>[n]</text>
+<text class="note" x="105" y="266" text-anchor="middle">input frame, N samples</text>
+<line class="line" x1="170" y1="218" x2="218" y2="218"/>
+
+<!-- store input -->
+<rect class="box" x="220" y="175" width="170" height="86" rx="10"/>
+<text class="head" x="305" y="203" text-anchor="middle">1. Store input</text>
+<text class="small" x="305" y="226" text-anchor="middle">append the N samples</text>
+<text class="small" x="305" y="245" text-anchor="middle">to the delay row</text>
+<line class="line" x1="390" y1="218" x2="438" y2="218"/>
+
+<!-- delay row -->
+<rect class="box" x="440" y="175" width="200" height="86" rx="10"/>
+<text class="head" x="540" y="203" text-anchor="middle">Delay row (pDelay)</text>
+<text class="small" x="540" y="226" text-anchor="middle">history + this frame</text>
+<text class="small" x="540" y="245" text-anchor="middle">kept between calls</text>
+<line class="line" x1="640" y1="218" x2="688" y2="218"/>
+
+<!-- read -->
+<rect class="box" x="690" y="175" width="150" height="86" rx="10"/>
+<text class="head" x="765" y="203" text-anchor="middle">2. Read delayed</text>
+<text class="small" x="765" y="230" text-anchor="middle">x<tspan baseline-shift="sub" font-size="10">ch</tspan>[n − D<tspan baseline-shift="sub" font-size="10">ch</tspan>]</text>
+<text class="note" x="765" y="250" text-anchor="middle">0 ≤ D<tspan baseline-shift="sub" font-size="9">ch</tspan> ≤ D<tspan baseline-shift="sub" font-size="9">max</tspan></text>
+<line class="line" x1="840" y1="218" x2="876" y2="218"/>
+
+<!-- multiplier -->
+<circle class="node" cx="900" cy="218" r="22"/>
+<text class="op" x="900" y="227" text-anchor="middle">×</text>
+<line class="line" x1="922" y1="218" x2="988" y2="218"/>
+
+<!-- output -->
+<rect class="box" x="990" y="190" width="170" height="56" rx="10"/>
+<text class="head" x="1075" y="224" text-anchor="middle">y<tspan baseline-shift="sub" font-size="12">ch</tspan>[n]</text>
+<text class="note" x="1075" y="266" text-anchor="middle">output frame, N samples</text>
+
+<!-- gain path -->
+<rect class="gainBox" x="440" y="300" width="200" height="64" rx="10"/>
+<text class="small" x="540" y="326" text-anchor="middle">pGainStart: g<tspan baseline-shift="sub" font-size="10">0,ch</tspan> (ramp start)</text>
+<text class="small" x="540" y="348" text-anchor="middle">pGain: g<tspan baseline-shift="sub" font-size="10">ch</tspan> (this frame)</text>
+<line class="gainLine" x1="640" y1="332" x2="818" y2="332"/>
+
+<rect class="gainBox" x="820" y="300" width="160" height="64" rx="10"/>
+<text class="small" x="900" y="326" text-anchor="middle">ramped gain</text>
+<text class="small" x="900" y="348" text-anchor="middle">g<tspan baseline-shift="sub" font-size="10">0</tspan> + (g − g<tspan baseline-shift="sub" font-size="10">0</tspan>)·r[n]</text>
+<line class="gainLine" x1="900" y1="300" x2="900" y2="242"/>
+
+<rect class="gainBox" x="1015" y="300" width="155" height="64" rx="10"/>
+<text class="small" x="1092" y="326" text-anchor="middle">r[n] = (n + 1) / N</text>
+<text class="note" x="1092" y="348" text-anchor="middle">table made by init</text>
+<line class="gainLine" x1="1015" y1="332" x2="982" y2="332"/>
+
+<path class="gainBack" d="M900,364 V398 H540 V366"/>
+<text class="note" x="720" y="420" text-anchor="middle">after the frame, exec() writes the last sample's gain (= g) into pGainStart: the start of the next frame's ramp</text>
+
+<!-- ============ 2. Delay buffer ============ -->
+<rect class="panel" x="20" y="455" width="1160" height="250" rx="12"/>
+<text class="head" x="40" y="482">2. One delay row in each mode (L = row stride in elements, L ≥ D<tspan baseline-shift="sub" font-size="12">max</tspan> + N)</text>
+
+<!-- linear -->
+<text class="head" x="60" y="515">Linear</text>
+<rect class="hist" x="60" y="560" width="200" height="40"/>
+<rect class="frame" x="260" y="560" width="180" height="40"/>
+<rect class="spare" x="440" y="560" width="120" height="40"/>
+<text class="small" x="140" y="585" text-anchor="middle">history, D<tspan baseline-shift="sub" font-size="10">max</tspan></text>
+<text class="small" x="320" y="585" text-anchor="middle">frame, N</text>
+<text class="small" x="500" y="585" text-anchor="middle">unused</text>
+<rect class="read" x="230" y="553" width="180" height="54"/>
+<text class="note" x="320" y="545" text-anchor="middle">read: N samples starting D before the frame</text>
+<path class="line" d="M350,607 C350,650 160,650 160,605"/>
+<text class="note" x="60" y="672">after the read, the last D<tspan baseline-shift="sub" font-size="9">max</tspan> samples move to the front of the row</text>
+<text class="note" x="60" y="690">(D<tspan baseline-shift="sub" font-size="9">max</tspan> samples per channel copied every frame: suits short delays)</text>
+
+<line class="grid" x1="600" y1="500" x2="600" y2="695"/>
+
+<!-- circular -->
+<text class="head" x="630" y="515">Circular</text>
+<rect class="hist" x="630" y="560" width="520" height="40"/>
+<rect class="frame" x="900" y="560" width="160" height="40"/>
+<text class="small" x="765" y="585" text-anchor="middle">ring of L elements</text>
+<text class="small" x="980" y="585" text-anchor="middle">frame at p</text>
+<rect class="read" x="880" y="553" width="160" height="54"/>
+<text class="note" x="960" y="545" text-anchor="middle">read: N samples from p − D</text>
+<path class="line" d="M1150,603 C1150,640 630,640 630,605"/>
+<text class="note" x="630" y="672">reads and writes wrap at the ring's end; p advances by N, nothing moves</text>
+<text class="note" x="630" y="690">stride_y: power of two, at least 512 bytes; pDelay aligned to stride_y</text>
+
+<!-- ============ 3. Gain ramp across frames ============ -->
+<rect class="panel" x="20" y="720" width="1160" height="295" rx="12"/>
+<text class="head" x="40" y="747">3. Gain of one channel over three frames (N = 8)</text>
+<text class="note" x="1160" y="747" text-anchor="end">the ramp reaches pGain exactly at the last sample, so frames join without a step</text>
+
+<!-- axes: gain 0 at y 960, gain 1 at y 790 -->
+<line class="grid" x1="120" y1="790" x2="1080" y2="790"/>
+<line class="grid" x1="120" y1="875" x2="1080" y2="875"/>
+<line class="axis" x1="120" y1="960" x2="1090" y2="960"/>
+<line class="axis" x1="120" y1="775" x2="120" y2="960"/>
+<text class="small" x="110" y="795" text-anchor="end">1</text>
+<text class="small" x="110" y="880" text-anchor="end">0.5</text>
+<text class="small" x="110" y="965" text-anchor="end">0</text>
+<text class="note" x="60" y="880" text-anchor="middle" transform="rotate(-90 60 880)">gain</text>
+
+<!-- frame borders -->
+<line class="mark" x1="440" y1="775" x2="440" y2="960"/>
+<line class="mark" x1="760" y1="775" x2="760" y2="960"/>
+<line class="mark" x1="1080" y1="775" x2="1080" y2="960"/>
+
+<!-- ramp: frame k 1 -> 0.5, frame k+1 0.5 -> 0.5, frame k+2 0.5 -> 1 -->
+<polyline class="ramp" points="120,790 440,875 760,875 1080,790"/>
+<circle class="start" cx="120" cy="790" r="6"/>
+<circle class="dot" cx="160" cy="800.6" r="4.5"/>
+<circle class="dot" cx="200" cy="811.3" r="4.5"/>
+<circle class="dot" cx="240" cy="821.9" r="4.5"/>
+<circle class="dot" cx="280" cy="832.5" r="4.5"/>
+<circle class="dot" cx="320" cy="843.1" r="4.5"/>
+<circle class="dot" cx="360" cy="853.8" r="4.5"/>
+<circle class="dot" cx="400" cy="864.4" r="4.5"/>
+<circle class="dot" cx="440" cy="875" r="4.5"/>
+<circle class="dot" cx="480" cy="875" r="4.5"/>
+<circle class="dot" cx="520" cy="875" r="4.5"/>
+<circle class="dot" cx="560" cy="875" r="4.5"/>
+<circle class="dot" cx="600" cy="875" r="4.5"/>
+<circle class="dot" cx="640" cy="875" r="4.5"/>
+<circle class="dot" cx="680" cy="875" r="4.5"/>
+<circle class="dot" cx="720" cy="875" r="4.5"/>
+<circle class="dot" cx="760" cy="875" r="4.5"/>
+<circle class="dot" cx="800" cy="864.4" r="4.5"/>
+<circle class="dot" cx="840" cy="853.8" r="4.5"/>
+<circle class="dot" cx="880" cy="843.1" r="4.5"/>
+<circle class="dot" cx="920" cy="832.5" r="4.5"/>
+<circle class="dot" cx="960" cy="821.9" r="4.5"/>
+<circle class="dot" cx="1000" cy="811.3" r="4.5"/>
+<circle class="dot" cx="1040" cy="800.6" r="4.5"/>
+<circle class="dot" cx="1080" cy="790" r="4.5"/>
+<text class="note" x="135" y="778">pGainStart = 1 (last sample of the frame before)</text>
+
+<!-- frame labels -->
+<text class="small" x="280" y="982" text-anchor="middle">frame k: pGain = 0.5</text>
+<text class="small" x="600" y="982" text-anchor="middle">frame k + 1: pGain = 0.5</text>
+<text class="small" x="920" y="982" text-anchor="middle">frame k + 2: pGain = 1</text>
+<text class="note" x="280" y="1002" text-anchor="middle">ramp 1 → 0.5</text>
+<text class="note" x="600" y="1002" text-anchor="middle">start = end: constant 0.5</text>
+<text class="note" x="920" y="1002" text-anchor="middle">ramp 0.5 → 1</text>
+</svg>

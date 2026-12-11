@@ -20,6 +20,7 @@
 #include "AUDIOLIB_preEmphasis/AUDIOLIB_preEmphasis.h"
 #include "AUDIOLIB_deEmphasis/AUDIOLIB_deEmphasis.h"
 #include "AUDIOLIB_delayNChannel/AUDIOLIB_delayNChannel.h"
+#include "AUDIOLIB_delayNChannelGain/AUDIOLIB_delayNChannelGain.h"
 #include "AUDIOLIB_downSample/AUDIOLIB_downSample.h"
 #include "AUDIOLIB_effectBlend/AUDIOLIB_effectBlend.h"
 #include "AUDIOLIB_envelopeDetector/AUDIOLIB_envelopeDetector.h"
