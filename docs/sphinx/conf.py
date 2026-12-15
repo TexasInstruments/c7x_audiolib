@@ -208,6 +208,7 @@ _API_GROUP_ORDER = [
         "AUDIOLIB_delayNChannel",
         "AUDIOLIB_delayNChannelGain",
         "AUDIOLIB_smoothedDelayNChannel",
+        "AUDIOLIB_smoothedDelayMixer",
         "AUDIOLIB_crossfade",
         "AUDIOLIB_softClip",
         "AUDIOLIB_asymmetricLimiter",
